@@ -13,7 +13,8 @@ SHOT_COLUMNS = [
     "team.id", "player.id", "possession", "play_pattern.name", "location",
     "under_pressure", "off_camera", "shot.body_part.name", "shot.technique.name",
     "shot.type.name", "shot.outcome.id", "shot.outcome.name", "shot.key_pass_id",
-    "shot.freeze_frame",
+    "shot.freeze_frame", "shot.first_time", "shot.one_on_one", "shot.open_goal",
+    "shot.statsbomb_xg",
 ]
 PASS_COLUMNS = [
     "index", "period", "timestamp", "location", "pass.end_location", "pass.type.name",

@@ -1,6 +1,6 @@
 # PROJECT_ROADMAP.md — Soccer expected goals (xG) research project
 
-**Status:** Data selection, acquisition and loading complete. Eligibility and temporal partitioning are next.
+**Status:** Data acquisition, eligibility, features and chronological test split complete (`scripts/build_dataset.py`). Development-only EDA (notebook 01) is next.
 
 **Role:** Living project state, to be maintained by the coding agent and group.  
 **Companion files:** `COURSE_CONTEXT.md` (stable lecture reference); `TECHNICAL_SPEC.md` (assignment, rubric, structure and technical contracts).
@@ -46,9 +46,9 @@ A useful practical motivation is to help coaches understand what characterizes h
 | Target | `goal = 1` when eligible shot recorded as a goal; `0` for eligible non-goals |
 | Prediction moment | Immediately before or at shot contact, before ball trajectory/outcome is known; define precisely after field audit |
 | Prediction population | Future matches in selected competition(s) under the provider's recording conventions; TBD |
-| Eligibility | Main analysis likely non-penalty shots; verify treatment of own goals, shootouts, blocked shots, direct free kicks, rebounds, unknown outcomes; TBD |
+| Eligibility | Non-penalty, non-shootout shots with a mapped outcome and on-pitch location: 28,764 of 29,074. Blocked shots and direct free kicks kept. Own goals are not Shot events. See `data/processed/eligibility_log.csv` |
 | Data source | StatsBomb Open Data, complete 2015/16 Premier League, La Liga and Serie A seasons |
-| Test split | Chronological, match-disjoint holdout, reserved before modeling-guiding EDA; dates/IDs TBD |
+| Test split | Matches on/after 2016-04-01: 237 matches, 6,027 shots. Development: 903 matches, 22,737 shots. Match IDs in `data/processed/splits.csv` |
 | Validation | Forward-in-time match-grouped folds within development; exact plan TBD |
 | Simple fitted model | Logistic regression; proposed |
 | More flexible model | Random forest classifier; proposed |
@@ -150,8 +150,8 @@ The execution order corresponds to `TECHNICAL_SPEC.md`. Milestones are work-stat
 | 0. Choose general project direction | Complete | Conversation decision: shot-level xG with context question |
 | 1. Establish repository/context skeleton | Complete | Repository, notebook skeletons and three context files present |
 | 2. Discover and inspect datasets | Complete | README comparison and coverage audit, `scripts/download_data.py`, `scripts/load_data.py`, and local `data/raw/statsbomb/source_manifest.json` |
-| 3. Freeze task/eligible population and feature timing | Pending — NEXT | Task contract, approved feature dictionary |
-| 4. Prepare shot dataset and reserve test | Pending | Cleaned rows, split manifest; boundary verified |
+| 3. Freeze task/eligible population and feature timing | Complete | Eligibility rules and feature dictionary in README |
+| 4. Prepare shot dataset and reserve test | Complete | `scripts/build_dataset.py` → `data/processed/{development,test,splits,eligibility_log}.csv`; disjoint-partition assertions pass |
 | 5. Conduct development-only EDA | Pending | Notebook 01, tables and plots |
 | 6. Finalize evaluation plan | Pending | Notebook 02, folds, metrics and selection rules |
 | 7. Fit and validate core logistic/forest workflows | Pending | Notebook 03, validation table and frozen settings/models |
@@ -173,9 +173,9 @@ Group/members: TBD
 Competitions/seasons and inclusion criteria: All 380 fixtures each in 2015/16 Premier League, La Liga and Serie A
 Coordinate convention: StatsBomb 120 × 80, goal center (120, 40), posts (120, 36) and (120, 44)
 Raw rows/matches/shots: 3,962,866 events / 1,140 matches / 29,074 shots
-Eligible rows/matches/goals: TBD
+Eligible rows/matches/goals: 28,764 shots / 1,140 matches; development goals 2,112 (test outcomes not summarized)
 Feature dictionary location: README.md field availability and timing audit; modeling feature list pending
-Development/test dates and match counts: Pending. Candidate from metadata is 903 before April 2016 and 237 in April–May.
+Development/test dates and match counts: development 2015-08-08 to 2016-03-20, 903 matches; test 2016-04-01 to 2016-05-17, 237 matches
 Validation fold definitions: TBD
 Primary metric and threshold policy: TBD (log loss proposed)
 Model settings/seed/selection rule: TBD
@@ -185,8 +185,8 @@ Actual test results: TBD
 Main findings and limitations: TBD
 Independent check result: Data milestone raw JSON cross-check passed; model verification pending
 Clean run command/environment/result: Data milestone commands in README.md passed on Python 3.11.14 and pandas 3.1.2; notebook run pending
-Current blocker: None for data acquisition and loading
-Next action: Define eligibility and feature timing, then reserve chronological test match IDs before outcome-guided EDA
+Current blocker: None
+Next action: Notebook 01 development-only EDA, then notebook 02 forward folds
 ```
 
 ## 8. Decision log (append; do not overwrite history)
@@ -200,6 +200,7 @@ Next action: Define eligibility and feature timing, then reserve chronological t
 | Planning | Logistic regression vs random forest; spatial vs spatial+context | Natural interpretable/flexible comparison | Proposed until source inspected |
 | Context creation | No dataset, fit, metrics, feature availability or execution claimed | Work is still at planning stage | Pending evidence |
 | 2026-12-03 | Acquired complete 2015/16 Premier League, La Liga and Serie A seasons from pinned StatsBomb Open Data | 1,140 fixtures, aligned season dates, consistent documented fields and high shot freeze-frame coverage. Incomplete league releases and smaller complete cup editions are documented in the README. | Acquisition cohort confirmed for this milestone. Eligibility, split dates and feature selection remain pending. |
+| 2026-12-03 | Excluded penalties and shootouts; test = matches on/after 2016-04-01; features: distance, angle + context (body part, technique, shot/play type, pressure/first-time/one-on-one/open-goal flags, assist type/height, freeze-frame defenders in cone and keeper position) | Penalties are a separate fixed-location process; date split matches the forward prediction use; all features exist at shot contact | Confirmed for modeling. `sb_xg` kept only as external benchmark |
 
 ## 9. AI-use and verification log (maintain with actual work)
 
@@ -207,5 +208,6 @@ Next action: Define eligibility and feature timing, then reserve chronological t
 |---|---|---|---|
 | Planning | ChatGPT helped brainstorm questions, synthesize the 15 course notebooks, design a provisional xG roadmap and draft context files | Group review of context and decisions pending | No analysis executed or verified |
 | 2026-12-03 | Codex compared official releases and terms, wrote and executed acquisition and loader scripts, and documented the schema audit | Codex independently counted events and shots directly from source JSON and cross-checked three sample matches. Human review and final model verification are pending. | All 1,144 JSON files passed hashes; rerun downloaded zero. Target mapping uses provider IDs after a sample revealed a label capitalization difference. |
+| 2026-12-03 | Claude Code wrote `scripts/build_dataset.py` (eligibility, features, split) and added four shot columns to `load_data.py` | Built-in geometry assertions; distance/body part/outcome for 3 random development shots re-read from raw JSON matched; confirmed all 271 frameless shots are penalties | No corrections needed; human review pending |
 
 Record subsequent agent code generation, debugging, report drafts, source verification and human edits here or in a referenced short log. Actual group-member contributions belong in the individual statements; do not invent them. This log is a working aid, not a substitute for the final AI disclosure or independent verification.

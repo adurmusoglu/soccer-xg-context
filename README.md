@@ -4,7 +4,7 @@ The project asks how well we can estimate the probability that a shot becomes a 
 
 ## Reproduce the data milestone
 
-Run from the repository root. This milestone was verified with Python 3.11.14 and pandas 3.1.2. The downloader uses the Python standard library and the loader uses pandas.
+Run from the repository root. This milestone was verified with Python 3.11.14 and pandas 3.1.2. The shot dataset build was also run with Python 3.13, pandas 3.1.2 and NumPy 2.5.5. The downloader uses the Python standard library and the loader uses pandas.
 
 ```sh
 python3 -m venv .venv
@@ -12,6 +12,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/download_data.py
 python scripts/load_data.py
+python scripts/build_dataset.py
 ```
 
 Allow about 3.4 GB of disk space for the original JSON. The downloader fetches the official catalog, three match lists, and the complete event file for each of the 1,140 selected matches. It checks each file against the Git blob hash at the pinned commit. It reuses valid files and atomically replaces invalid copies after verifying the replacement. A rerun fetches the GitHub verification tree and downloads only missing or invalid JSON. Use `--workers 4` to reduce concurrent requests or `--raw-dir PATH` on both scripts to use another local directory.
@@ -84,6 +85,35 @@ All 1,144 original JSON files passed pinned Git blob validation. The second run 
 | Prior events | `index`, `period`, `timestamp`, `minute`, `second` | Use the within-match `index` for sequence and keep `period` with the period clock. Minute resets at period boundaries, and stoppage time can overlap the next period's nominal clock. Verify clock semantics before constructing rolling windows. |
 
 Current-shot outcome is the label. Provider xG, shot end location, final match scores, and post-contact events are excluded from predictors. The full event stream retains those fields for provenance and later authorized analyses. Key definitions, the pitch diagram and freeze frames are documented in the event specification. [StatsBomb Open Data Events v4.0.0](https://github.com/hudl/open-data/blob/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/doc/Open%20Data%20Events%20v4.0.0.pdf) · [StatsBomb Open Data Matches v3.0.0](https://github.com/hudl/open-data/blob/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/doc/Open%20Data%20Matches%20v3.0.0.pdf)
+
+## Build the shot dataset
+
+`python scripts/build_dataset.py` (about 2 minutes) applies the eligibility rules, builds pre-contact features, and reserves the chronological test set. It writes to `data/processed/` (gitignored):
+
+| File | Contents |
+|---|---|
+| `development.csv` | 22,737 eligible shots from 903 matches, 2015-08-08 to 2016-03-20 (2,112 goals) |
+| `test.csv` | 6,027 eligible shots from 237 matches, 2016-04-01 to 2016-05-17. Reserved for the final evaluation only |
+| `splits.csv` | One row per match: date, competition, partition |
+| `eligibility_log.csv` | Rows removed by each rule |
+
+**Eligibility** (29,074 recorded shots → 28,764): shootouts removed (0), in-play penalties removed (309), unknown outcomes removed (0), missing or off-pitch locations removed (1). All 271 shots without a freeze frame are penalties, so every eligible shot has one.
+
+**Split:** whole matches are assigned by date. Matches on or after April 1, 2016 form the test set, so no match contributes shots to both partitions.
+
+| Group | Feature | Definition |
+|---|---|---|
+| Spatial | `distance` | Distance from shot location to goal center `(120, 40)`, StatsBomb units (≈ yards) |
+| Spatial | `angle` | Angle in degrees between the vectors from the shot to the posts `(120, 36)` and `(120, 44)` |
+| Context | `body_part` | foot, head, other |
+| Context | `technique`, `shot_type`, `play_pattern` | Provider categories (shot type excludes penalties) |
+| Context | `under_pressure`, `first_time`, `one_on_one`, `open_goal` | 0/1. StatsBomb records these only when true, so absence is coded 0 |
+| Context | `assist_type` | Linked key pass: cutback, cross, through_ball, other_pass, or none |
+| Context | `pass_height` | Key pass height: ground, low, high, or none |
+| Context | `defenders_in_cone` | Outfield opponents inside the triangle formed by the shot and both posts at contact |
+| Context | `gk_in_cone`, `gk_distance` | Whether the opposing keeper is in that triangle, and the keeper's distance to goal center. Missing when the frame has no keeper (24 development shots) |
+
+`sb_xg` (StatsBomb's own xG) and `outcome` are kept for external comparison and auditing only, never as predictors. ID columns (`match_id`, `shot_id`, `team_id`, `player_id`, time and `x`/`y`) support grouping and checks. The script asserts hand-checkable geometry cases before running and checks unique shot keys, complete spatial features and disjoint partitions.
 
 ## Data use and attribution
 
