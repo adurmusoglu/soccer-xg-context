@@ -1,6 +1,6 @@
 # PROJECT_ROADMAP.md — Soccer expected goals (xG) research project
 
-**Status:** Notebook 02 is complete. The evaluation configuration and forward folds are saved for notebook 03.
+**Status:** Notebook 03 is complete. Four selected workflows are refitted on the development matches and saved for final evaluation.
 
 **Role:** Living project state, to be maintained by the coding agent and group.  
 **Companion files:** `COURSE_CONTEXT.md` (stable lecture reference); `TECHNICAL_SPEC.md` (assignment, rubric, structure and technical contracts).
@@ -154,7 +154,7 @@ The execution order corresponds to `TECHNICAL_SPEC.md`. Milestones are work-stat
 | 4. Prepare shot dataset and reserve test | Complete | `scripts/build_dataset.py` → `data/processed/{development,test,splits,eligibility_log}.csv`; disjoint-partition assertions pass |
 | 5. Conduct development-only EDA | Pending | Notebook 01, tables and plots |
 | 6. Finalize evaluation plan | Complete | Executed notebook 02, `results/folds.csv`, and `results/evaluation_config.json` define the predictor lists, folds, preprocessing, tuning and scoring. |
-| 7. Fit and validate core logistic/forest workflows | Pending | Notebook 03, validation table and frozen settings/models |
+| 7. Fit and validate core logistic/forest workflows | Complete | Executed notebook 03, `results/validation_metrics.csv`, `results/selected_workflows.json` and the local `results/frozen_workflows.joblib` bundle. |
 | 8. Decide whether temporal extension is feasible | Pending, before test | Document accept/defer; fold-safe implementation if approved |
 | 9. Freeze and evaluate final workflows | Pending | Notebook 04, held-out predictions/metrics |
 | 10. Interpret errors, calibration, importance, uncertainty | Pending | Notebook 04, figures and written findings |
@@ -179,14 +179,14 @@ Development/test dates and match counts: development 2015-08-08 to 2016-03-20, 9
 Validation fold definitions: Expanding training windows and January, February, March 2016 validation months. Training matches 528, 668, 798. Validation matches 140, 130, 105; shots 3,543, 3,284, 2,572; goals 364, 294, 249. See results/folds.csv.
 Primary metric and threshold policy: Pooled shot-weighted validation log loss. Report per-fold scores, binary Brier score and fixed-bin calibration. Evaluate probabilities directly.
 Model settings/seed/selection rule: Logistic regression C 0.1, 1, 10 with lbfgs. Random forest 200 trees, seed 42, depth 6 or 12, minimum leaf size 25 or 10. Each model and feature set minimizes full-precision pooled validation log loss. Exact ties use the simpler-first grid order.
-Frozen workflow identifier or commit: TBD
-Actual validation results: Training goal-rate reference pooled log loss 0.3175 and Brier score 0.0872 on 9,399 validation shots. Fitted models pending.
+Frozen workflow identifier or commit: results/selected_workflows.json records the four workflow IDs, selected settings, versions and SHA-256 of results/frozen_workflows.joblib.
+Actual validation results: 9,399 validation shots. Selected pooled log losses are 0.280589 (logistic spatial), 0.258254 (logistic with context), 0.279436 (forest spatial), and 0.257953 (forest with context). See results/validation_metrics.csv for fold scores and Brier scores.
 Actual test results: TBD
 Main findings and limitations: TBD
-Independent check result: Notebook 02 fold assignments and reference scores independently reproduced from CSV counts. Raw spot checks passed for 226 development shots and 179 earlier passes across nine matches. Final model verification is pending.
+Independent check result: Notebook 02 reference scores independently reproduced from counts. Raw spot checks passed for 226 development shots and 179 earlier passes across nine matches. Notebook 03 reconstructed a January goal probability of 0.042866 from the fitted logistic intercept and coefficients and matched the recorded prediction. Final-test verification is pending.
 Clean run command/environment/result: Notebook 02 reproduced all saved outputs and both artifacts from fresh Jupyter kernels launched from the repository root and notebooks/ on Python 3.11.14, pandas 3.1.2 and scikit-learn 1.9.1. Full project rerun is pending.
 Current blocker: None
-Next action: Build notebook 03 to fit the four model and feature combinations using the saved plan and development folds.
+Next action: Build notebook 04 to score the reserved test shots using the four frozen workflows.
 ```
 
 ## 8. Decision log (append; do not overwrite history)
@@ -224,5 +224,12 @@ Next action: Build notebook 03 to fit the four model and feature combinations us
 | 2026-12-03 | Codex added the configuration export and completed notebook 02 section 6 | Fresh runs from both launch directories passed with test reads blocked and produced byte-identical artifacts. A fresh Python process read the saved files and verified the 42 candidate fits and 9,399 validation shots. | Notebook 02 is complete. Model fitting and performance verification are pending. |
 | 2026-12-03 | Codex audited notebook 02 before notebook 03 | Reproduced every saved output with held-out file access blocked. Rebuilt the folds from match dates and recalculated pooled log loss (0.3175354548) and Brier score (0.0872231072) from goal and miss counts. Spot-checked 226 shots and 179 earlier passes against raw events. | Four temporary first-fold pipeline fits read the saved configuration, used training-only preprocessing and returned valid probabilities for 3,543 January shots each. No model selection was performed. |
 | 2026-12-03 | Codex linked notebook 02's evaluation decisions to the STAT 335 lessons and added an executable score check | The January goal and miss counts independently reproduced the reference log loss (0.3320) and Brier score (0.0923). The imbalance example verified 90.7% accuracy for predicting a miss on every development shot. | Both fresh-kernel runs passed with held-out file access blocked and reproduced the existing fold and configuration files. |
+| 2026-12-03 | Codex implemented notebook 03 section 1 | Fresh kernels launched from the root and `notebooks/` reproduced the 2- and 13-predictor inputs on 22,737 development shots and verified 9,399 unique validation shots. | Both runs passed with held-out access blocked. The evaluation configuration and fold CSV were unchanged. |
+| 2026-12-03 | Codex applied the group's notebook writing rule and recorded it in the technical spec | Reviewed all existing notebooks and removed routine lesson references from notebooks 02 and 03. The course-to-project mapping remains available in `COURSE_CONTEXT.md`. | Changes were limited to notebook prose and project context. |
+| 2026-12-03 | Codex implemented the logistic regression and random forest pipelines in notebook 03 section 2 | Fresh runs from the root and `notebooks/` passed with held-out file access blocked. Four first-fold fits reproduced the training medians and returned valid probabilities for all 3,543 January validation shots. A separate check confirmed the keeper missingness indicator, unseen category handling, and logistic-only scaling. | Grid scoring and model selection are pending. |
+| 2026-12-03 | Codex implemented and ran the validation grid in notebook 03 section 3 | Verified identical validation shot IDs, folds and labels across 14 candidates and the goal-rate reference. An independent per-shot calculation reproduced log loss and Brier scores for all 60 metric rows. | Full-precision scores are in `results/validation_metrics.csv`. Fresh runs from both launch directories blocked test reads and reproduced scores to floating-point precision (maximum difference `5.55e-17` on the checked rerun). |
+| 2026-12-03 | Codex selected and refitted the four workflows in notebook 03 section 4 | Checked the predeclared selection rule separately against the score CSV, reconstructed one logistic probability, and reloaded all four saved pipelines in a fresh process. Verified the bundle and development hashes and checked full-development imputation medians. | The bundle was fitted on 22,737 development shots with test access blocked. Context improved validation log loss in all three months for both model classes. |
+| 2026-12-03 | Codex recorded the notebook figure export rule and added the notebook 03 calibration export | Checked that notebook 01 already saves all three plots. Ran the notebook 03 plotting cell with fresh development inputs and visually inspected the exported PNG. | `figures/03_validation_calibration.png` is available for the report. |
+| 2026-12-03 | Codex audited notebook 03 section 4 before final evaluation | A fresh run in a temporary workspace reproduced the selected settings, validation scores, and calibration PNG. Independent checks matched the logistic probability, bin counts and rates, and predictions from both copies of the four workflows on 259 development shots. Test reads were blocked. | Updated the calibration table to show percentages starting at 0%. The first-bin label had shown a negative edge due to pandas interval formatting. |
 
 Record subsequent agent code generation, debugging, report drafts, source verification and human edits here or in a referenced short log. Actual group-member contributions belong in the individual statements; do not invent them. This log is a working aid, not a substitute for the final AI disclosure or independent verification.

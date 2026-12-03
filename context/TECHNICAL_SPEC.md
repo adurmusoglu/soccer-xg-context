@@ -78,6 +78,10 @@ The instructor recommended separating notebooks by rubric criteria; the exact fi
 
 ## 5. Notebook contracts and execution sequence
 
+Write notebook explanations in terms of the project. Present general statistical ideas, such as the bias–variance tradeoff, directly and explain how they apply to xG. Keep lesson numbers, notes sections and routine course mappings in [COURSE_CONTEXT.md](COURSE_CONTEXT.md). When the implementation specifically follows a method or worked example from the notes, cite that source briefly, for example, “As we did in [specific notes], …” Continue crediting external sources where used.
+
+Save every figure drawn by a notebook to `figures/` using a descriptive filename prefixed with the notebook number. Display it inline where the notebook discusses it.
+
 Each notebook starts with title, rubric criterion/points, objective, inputs, expected outputs and brief methodology. End with actual findings, limitations and generated files. Explain why code exists and interpret relevant outputs adjacent to them. Use short, descriptive sections; do not dump huge raw tables. Do not store essential state only in a previous notebook's kernel. Fresh kernels run in numeric order, consuming explicit saved artifacts and shared helper code.
 
 | Notebook | Inputs | Responsibilities | Expected outputs |

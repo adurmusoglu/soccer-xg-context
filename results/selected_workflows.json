@@ -1,0 +1,199 @@
+{
+  "target": {
+    "column": "goal",
+    "labels": [
+      0,
+      1
+    ],
+    "positive_label": 1
+  },
+  "scoring": {
+    "primary": "log_loss",
+    "secondary": [
+      "brier_score"
+    ],
+    "aggregation": "pooled_validation_shots",
+    "reference": "training_goal_rate",
+    "calibration": {
+      "bin_edges": [
+        0,
+        0.05,
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        1.0
+      ],
+      "include_lowest": true,
+      "right": true
+    },
+    "classification_threshold": null
+  },
+  "preprocessing": {
+    "columns": {
+      "numeric": [
+        "distance",
+        "angle",
+        "defenders_in_cone",
+        "gk_distance"
+      ],
+      "binary": [
+        "first_time",
+        "one_on_one",
+        "open_goal",
+        "gk_in_cone"
+      ],
+      "categorical": [
+        "body_part",
+        "technique",
+        "shot_type",
+        "assist_type",
+        "pass_height"
+      ]
+    },
+    "numeric_imputation": {
+      "strategy": "median"
+    },
+    "binary_imputation": {
+      "strategy": "most_frequent",
+      "add_indicator": true
+    },
+    "categorical_imputation": {
+      "strategy": "constant",
+      "fill_value": "missing"
+    },
+    "one_hot_encoding": {
+      "handle_unknown": "ignore"
+    },
+    "scale_numeric_for": [
+      "logistic_regression"
+    ]
+  },
+  "training": {
+    "source": "data/processed/development.csv",
+    "sha256": "72107f2e1f850401378c60292618f3f4351c3239dc752537ffaa78b124445676",
+    "shots": 22737,
+    "matches": 903,
+    "date_range": [
+      "2015-08-08",
+      "2016-03-20"
+    ]
+  },
+  "versions": {
+    "python": "3.11.14",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.9.1",
+    "joblib": "1.6.0"
+  },
+  "workflows": {
+    "logistic_regression_spatial": {
+      "model": "logistic_regression",
+      "feature_set": "spatial",
+      "candidate": 1,
+      "predictors": [
+        "distance",
+        "angle"
+      ],
+      "settings": {
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "class_weight": null,
+        "C": 0.1
+      },
+      "validation": {
+        "log_loss": 0.28058857009720883,
+        "brier_score": 0.079375004517156
+      }
+    },
+    "logistic_regression_spatial_context": {
+      "model": "logistic_regression",
+      "feature_set": "spatial_context",
+      "candidate": 1,
+      "predictors": [
+        "distance",
+        "angle",
+        "body_part",
+        "technique",
+        "shot_type",
+        "first_time",
+        "one_on_one",
+        "open_goal",
+        "assist_type",
+        "pass_height",
+        "defenders_in_cone",
+        "gk_in_cone",
+        "gk_distance"
+      ],
+      "settings": {
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "class_weight": null,
+        "C": 0.1
+      },
+      "validation": {
+        "log_loss": 0.25825372725518453,
+        "brier_score": 0.07349913574364841
+      }
+    },
+    "random_forest_spatial": {
+      "model": "random_forest",
+      "feature_set": "spatial",
+      "candidate": 1,
+      "predictors": [
+        "distance",
+        "angle"
+      ],
+      "settings": {
+        "n_estimators": 200,
+        "max_features": "sqrt",
+        "random_state": 42,
+        "class_weight": null,
+        "n_jobs": -1,
+        "max_depth": 6,
+        "min_samples_leaf": 25
+      },
+      "validation": {
+        "log_loss": 0.27943614959308655,
+        "brier_score": 0.07940869297926448
+      }
+    },
+    "random_forest_spatial_context": {
+      "model": "random_forest",
+      "feature_set": "spatial_context",
+      "candidate": 4,
+      "predictors": [
+        "distance",
+        "angle",
+        "body_part",
+        "technique",
+        "shot_type",
+        "first_time",
+        "one_on_one",
+        "open_goal",
+        "assist_type",
+        "pass_height",
+        "defenders_in_cone",
+        "gk_in_cone",
+        "gk_distance"
+      ],
+      "settings": {
+        "n_estimators": 200,
+        "max_features": "sqrt",
+        "random_state": 42,
+        "class_weight": null,
+        "n_jobs": -1,
+        "max_depth": 12,
+        "min_samples_leaf": 10
+      },
+      "validation": {
+        "log_loss": 0.25795347798253965,
+        "brier_score": 0.07325459323334702
+      }
+    }
+  },
+  "bundle": {
+    "path": "results/frozen_workflows.joblib",
+    "sha256": "fe698366bf6ad483565d4e1c6483ec4997b9f106e6720a720a20844e0474cbd0"
+  }
+}
