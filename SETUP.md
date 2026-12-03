@@ -64,3 +64,8 @@ To use Google Colab's cloud computing resources:
 Note that Colab runs in a separate remote environment.
 Local files and installed dependencies are not automatically
 transferred to the remote runtime.
+
+## 7. Load Unprocessed Data
+
+To load unprocessed data from statsbomb's [open-hudl repository](https://github.com/hudl/open-data?utm_source=chatgpt.com),
+run the python scripts [download_data.py](scripts/download_data.py) and [load_data.py](scripts/load_data.py).

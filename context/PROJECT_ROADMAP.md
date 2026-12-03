@@ -1,6 +1,7 @@
 # PROJECT_ROADMAP.md — Soccer expected goals (xG) research project
 
-**Status:** Planning / dataset discovery not started.  
+**Status:** Data selection, acquisition and loading complete. Eligibility and temporal partitioning are next.
+
 **Role:** Living project state, to be maintained by the coding agent and group.  
 **Companion files:** `COURSE_CONTEXT.md` (stable lecture reference); `TECHNICAL_SPEC.md` (assignment, rubric, structure and technical contracts).
 
@@ -40,13 +41,13 @@ A useful practical motivation is to help coaches understand what characterizes h
 | Item | Current plan / state |
 |---|---|
 | Observation | One eligible recorded shot |
-| Unique key | Provider shot/event ID, possibly composite with match ID; verify actual schema |
+| Unique key | `(match_id, id)` using the provider's event UUID |
 | Grouping | Match ID; shots within a match are dependent; team/competition/season may also matter |
 | Target | `goal = 1` when eligible shot recorded as a goal; `0` for eligible non-goals |
 | Prediction moment | Immediately before or at shot contact, before ball trajectory/outcome is known; define precisely after field audit |
 | Prediction population | Future matches in selected competition(s) under the provider's recording conventions; TBD |
 | Eligibility | Main analysis likely non-penalty shots; verify treatment of own goals, shootouts, blocked shots, direct free kicks, rebounds, unknown outcomes; TBD |
-| Data source | Not selected; StatsBomb Open Data is a candidate, not a verified chosen dataset |
+| Data source | StatsBomb Open Data, complete 2015/16 Premier League, La Liga and Serie A seasons |
 | Test split | Chronological, match-disjoint holdout, reserved before modeling-guiding EDA; dates/IDs TBD |
 | Validation | Forward-in-time match-grouped folds within development; exact plan TBD |
 | Simple fitted model | Logistic regression; proposed |
@@ -57,7 +58,7 @@ A useful practical motivation is to help coaches understand what characterizes h
 | Independent check | Reconstruct shot geometry and/or probability scoring metric independently; actual check and outcome pending |
 | Benchmark | Provider xG only as a separate external comparison if available and appropriate, never as current-shot predictor |
 
-## 2. Data discovery — immediate next milestone
+## 2. Data discovery — completed December 3, 2026
 
 Find and compare accessible, documented shot-level sources. Do not assume a repository has the required fields based on its name or a third-party description. Start with StatsBomb Open Data as a candidate, and consider alternatives if necessary. Confirm source version or commit/date, access method, license/usage restrictions, documentation and attribution; use only permitted data. Do not scrape prohibited sources or bundle restricted data. Make a small reproducible acquisition/inspection prototype before choosing a large dataset.
 
@@ -65,7 +66,7 @@ For each candidate document:
 
 | Candidate | Source/version | Competitions/seasons | Matches/shots | Spatial fields | Context fields | Event history | Existing xG | Missingness/coverage | Rights/access | Decision |
 |---|---|---|---|---|---|---|---|---|---|---|
-| StatsBomb Open Data | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Not yet inspected |
+| StatsBomb Open Data | `hudl/open-data` commit `4b73468fc5b0f1950f9f66fada70ad3a4f9327cb` | Premier League, La Liga and Serie A, 2015/16 | 1,140 matches, 29,074 shots, 3,962,866 events | 120 × 80 start coordinates, goal center `(120, 40)`, posts `(120, 36)` and `(120, 44)` | Body part, technique, type, pressure, key passes, shot freeze frames | Full original files in provider index order | Present in event JSON, excluded as a current-shot predictor | 28,803 shot freeze frames and 20,796 verified key passes. Video coverage flags and one off-grid shot documented. | Noncommercial research with attribution and logo for shared analysis. Keep source rows local. | Selected. See [README](../README.md) for comparison, counts, timing and terms. |
 
 Inspect the actual schema and field meanings. Determine which competitions have consistent event and contextual data, whether match date/ID and event order are reliable, and whether enough goals and matches exist to support chronological evaluation. Check whether optional freeze-frame data have unequal availability across leagues/seasons and whether they represent positions at shot contact. Avoid combining sources with incompatible coordinate definitions or recording criteria without a defensible harmonization plan.
 
@@ -147,9 +148,9 @@ The execution order corresponds to `TECHNICAL_SPEC.md`. Milestones are work-stat
 | Milestone | State | Main evidence/output |
 |---|---|---|
 | 0. Choose general project direction | Complete | Conversation decision: shot-level xG with context question |
-| 1. Establish repository/context skeleton | In progress | Three context files created; repository creation not confirmed |
-| 2. Discover and inspect datasets | Pending — NEXT | Source comparison, reproducible sample load, schema and rights |
-| 3. Freeze task/eligible population and feature timing | Pending | Task contract, approved feature dictionary |
+| 1. Establish repository/context skeleton | Complete | Repository, notebook skeletons and three context files present |
+| 2. Discover and inspect datasets | Complete | README comparison and coverage audit, `scripts/download_data.py`, `scripts/load_data.py`, and local `data/raw/statsbomb/source_manifest.json` |
+| 3. Freeze task/eligible population and feature timing | Pending — NEXT | Task contract, approved feature dictionary |
 | 4. Prepare shot dataset and reserve test | Pending | Cleaned rows, split manifest; boundary verified |
 | 5. Conduct development-only EDA | Pending | Notebook 01, tables and plots |
 | 6. Finalize evaluation plan | Pending | Notebook 02, folds, metrics and selection rules |
@@ -166,15 +167,15 @@ Suggested minimal viable scope: one well-documented competition or consistent mu
 ## 7. State fields to fill as work progresses
 
 ```text
-Chosen data source/version/download date: TBD
-Source documentation and rights: TBD
+Chosen data source/version/download date: StatsBomb Open Data, 4b73468fc5b0f1950f9f66fada70ad3a4f9327cb, 2026-12-03
+Source documentation and rights: README.md links to the official event specification and agreement
 Group/members: TBD
-Competitions/seasons and inclusion criteria: TBD
-Coordinate convention: TBD
-Raw rows/matches/shots: TBD
+Competitions/seasons and inclusion criteria: All 380 fixtures each in 2015/16 Premier League, La Liga and Serie A
+Coordinate convention: StatsBomb 120 × 80, goal center (120, 40), posts (120, 36) and (120, 44)
+Raw rows/matches/shots: 3,962,866 events / 1,140 matches / 29,074 shots
 Eligible rows/matches/goals: TBD
-Feature dictionary location: TBD
-Development/test dates and match counts: TBD
+Feature dictionary location: README.md field availability and timing audit; modeling feature list pending
+Development/test dates and match counts: Pending. Candidate from metadata is 903 before April 2016 and 237 in April–May.
 Validation fold definitions: TBD
 Primary metric and threshold policy: TBD (log loss proposed)
 Model settings/seed/selection rule: TBD
@@ -182,10 +183,10 @@ Frozen workflow identifier or commit: TBD
 Actual validation results: TBD
 Actual test results: TBD
 Main findings and limitations: TBD
-Independent check result: TBD
-Clean run command/environment/result: TBD
-Current blocker: Dataset not yet inspected or selected
-Next action: Inspect and compare candidate shot-level datasets
+Independent check result: Data milestone raw JSON cross-check passed; model verification pending
+Clean run command/environment/result: Data milestone commands in README.md passed on Python 3.11.14 and pandas 3.1.2; notebook run pending
+Current blocker: None for data acquisition and loading
+Next action: Define eligibility and feature timing, then reserve chronological test match IDs before outcome-guided EDA
 ```
 
 ## 8. Decision log (append; do not overwrite history)
@@ -198,11 +199,13 @@ Next action: Inspect and compare candidate shot-level datasets
 | Planning | Keep research notebooks separated by rubric; agent Markdown under `context/` | Instructor recommendation and group preference | Confirmed organization |
 | Planning | Logistic regression vs random forest; spatial vs spatial+context | Natural interpretable/flexible comparison | Proposed until source inspected |
 | Context creation | No dataset, fit, metrics, feature availability or execution claimed | Work is still at planning stage | Pending evidence |
+| 2026-12-03 | Acquired complete 2015/16 Premier League, La Liga and Serie A seasons from pinned StatsBomb Open Data | 1,140 fixtures, aligned season dates, consistent documented fields and high shot freeze-frame coverage. Incomplete league releases and smaller complete cup editions are documented in the README. | Acquisition cohort confirmed for this milestone. Eligibility, split dates and feature selection remain pending. |
 
 ## 9. AI-use and verification log (maintain with actual work)
 
 | Date/session | AI assistance | Human review / independent check | Outcome / correction |
 |---|---|---|---|
 | Planning | ChatGPT helped brainstorm questions, synthesize the 15 course notebooks, design a provisional xG roadmap and draft context files | Group review of context and decisions pending | No analysis executed or verified |
+| 2026-12-03 | Codex compared official releases and terms, wrote and executed acquisition and loader scripts, and documented the schema audit | Codex independently counted events and shots directly from source JSON and cross-checked three sample matches. Human review and final model verification are pending. | All 1,144 JSON files passed hashes; rerun downloaded zero. Target mapping uses provider IDs after a sample revealed a label capitalization difference. |
 
 Record subsequent agent code generation, debugging, report drafts, source verification and human edits here or in a referenced short log. Actual group-member contributions belong in the individual statements; do not invent them. This log is a working aid, not a substitute for the final AI disclosure or independent verification.
