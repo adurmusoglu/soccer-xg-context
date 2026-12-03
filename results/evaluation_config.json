@@ -1,0 +1,160 @@
+{
+  "inputs": {
+    "development_csv": "data/processed/development.csv",
+    "folds_csv": "results/folds.csv"
+  },
+  "target": {
+    "column": "goal",
+    "labels": [
+      0,
+      1
+    ],
+    "positive_label": 1
+  },
+  "validation": {
+    "group_column": "match_id",
+    "date_column": "match_date",
+    "scheme": "expanding_window",
+    "month_boundaries": [
+      "2016-01-01",
+      "2016-02-01",
+      "2016-03-01",
+      "2016-04-01"
+    ]
+  },
+  "feature_sets": {
+    "spatial": [
+      "distance",
+      "angle"
+    ],
+    "spatial_context": [
+      "distance",
+      "angle",
+      "body_part",
+      "technique",
+      "shot_type",
+      "first_time",
+      "one_on_one",
+      "open_goal",
+      "assist_type",
+      "pass_height",
+      "defenders_in_cone",
+      "gk_in_cone",
+      "gk_distance"
+    ]
+  },
+  "preprocessing": {
+    "columns": {
+      "numeric": [
+        "distance",
+        "angle",
+        "defenders_in_cone",
+        "gk_distance"
+      ],
+      "binary": [
+        "first_time",
+        "one_on_one",
+        "open_goal",
+        "gk_in_cone"
+      ],
+      "categorical": [
+        "body_part",
+        "technique",
+        "shot_type",
+        "assist_type",
+        "pass_height"
+      ]
+    },
+    "numeric_imputation": {
+      "strategy": "median"
+    },
+    "binary_imputation": {
+      "strategy": "most_frequent",
+      "add_indicator": true
+    },
+    "categorical_imputation": {
+      "strategy": "constant",
+      "fill_value": "missing"
+    },
+    "one_hot_encoding": {
+      "handle_unknown": "ignore"
+    },
+    "scale_numeric_for": [
+      "logistic_regression"
+    ]
+  },
+  "models": {
+    "logistic_regression": {
+      "fixed": {
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "class_weight": null
+      },
+      "grid": [
+        {
+          "C": 0.1
+        },
+        {
+          "C": 1.0
+        },
+        {
+          "C": 10.0
+        }
+      ]
+    },
+    "random_forest": {
+      "fixed": {
+        "n_estimators": 200,
+        "max_features": "sqrt",
+        "random_state": 42,
+        "class_weight": null,
+        "n_jobs": -1
+      },
+      "grid": [
+        {
+          "max_depth": 6,
+          "min_samples_leaf": 25
+        },
+        {
+          "max_depth": 6,
+          "min_samples_leaf": 10
+        },
+        {
+          "max_depth": 12,
+          "min_samples_leaf": 25
+        },
+        {
+          "max_depth": 12,
+          "min_samples_leaf": 10
+        }
+      ]
+    }
+  },
+  "scoring": {
+    "primary": "log_loss",
+    "secondary": [
+      "brier_score"
+    ],
+    "aggregation": "pooled_validation_shots",
+    "reference": "training_goal_rate",
+    "calibration": {
+      "bin_edges": [
+        0,
+        0.05,
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        1.0
+      ],
+      "include_lowest": true,
+      "right": true
+    },
+    "classification_threshold": null
+  },
+  "selection": {
+    "scope": "each_model_and_feature_set",
+    "direction": "minimize",
+    "tie_break": "first_in_grid"
+  }
+}

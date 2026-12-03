@@ -14,7 +14,10 @@ python scripts/download_data.py
 python scripts/load_data.py
 python scripts/build_dataset.py
 cd notebooks && jupyter nbconvert --to notebook --execute --inplace 01_data_and_exploration.ipynb
+jupyter nbconvert --to notebook --execute --inplace 02_evaluation_design.ipynb
 ```
+
+Notebook 02 writes `results/folds.csv` and `results/evaluation_config.json`. Notebook 03 will use both files with `data/processed/development.csv` to fit and compare the models.
 
 Allow about 3.4 GB of disk space for the original JSON. The downloader fetches the official catalog, three match lists, and the complete event file for each of the 1,140 selected matches. It checks each file against the Git blob hash at the pinned commit. It reuses valid files and atomically replaces invalid copies after verifying the replacement. A rerun fetches the GitHub verification tree and downloads only missing or invalid JSON. Use `--workers 4` to reduce concurrent requests or `--raw-dir PATH` on both scripts to use another local directory.
 
@@ -107,12 +110,13 @@ Current-shot outcome is the label. Provider xG, shot end location, final match s
 | Spatial | `distance` | Distance from shot location to goal center `(120, 40)`, StatsBomb units (≈ yards) |
 | Spatial | `angle` | Angle in degrees between the vectors from the shot to the posts `(120, 36)` and `(120, 44)` |
 | Context | `body_part` | foot, head, other |
-| Context | `technique`, `shot_type`, `play_pattern` | Provider categories (shot type excludes penalties). `Lob` is recoded to `Normal` because it describes ball flight after contact |
-| Context | `under_pressure`, `first_time`, `one_on_one`, `open_goal` | 0/1. StatsBomb records these only when true, so absence is coded 0 |
+| Context | `technique`, `shot_type` | Provider categories (shot type excludes penalties). `Lob` is recoded to `Normal` because it describes ball flight after contact |
+| Context | `first_time`, `one_on_one`, `open_goal` | 0/1. StatsBomb records these only when true, so absence is coded 0 |
 | Context | `assist_type` | Linked key pass: cutback, cross, through_ball, other_pass, or none |
 | Context | `pass_height` | Key pass height: ground, low, high, or none |
 | Context | `defenders_in_cone` | Outfield opponents inside the triangle formed by the shot and both posts at contact |
 | Context | `gk_in_cone`, `gk_distance` | Whether the opposing keeper is in that triangle, and the keeper's distance to goal center. Missing when the frame has no keeper (24 development shots) |
+| Exploration only | `play_pattern`, `under_pressure` | The counterattack tag uses possession-chain metrics, and the pressure flag uses event overlap. Both can depend on information after contact. See notebook 02 section 3. |
 
 `sb_xg` (StatsBomb's own xG) and `outcome` are kept for external comparison and auditing only, never as predictors. ID columns (`match_id`, `shot_id`, `team_id`, `player_id`, time and `x`/`y`) support grouping and checks. The script asserts hand-checkable geometry cases before running and checks unique shot keys, complete spatial features and disjoint partitions.
 

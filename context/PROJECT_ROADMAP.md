@@ -1,6 +1,6 @@
 # PROJECT_ROADMAP.md — Soccer expected goals (xG) research project
 
-**Status:** Data acquisition, eligibility, features and chronological test split complete (`scripts/build_dataset.py`). Development-only EDA (notebook 01) is next.
+**Status:** Notebook 02 is complete. The evaluation configuration and forward folds are saved for notebook 03.
 
 **Role:** Living project state, to be maintained by the coding agent and group.  
 **Companion files:** `COURSE_CONTEXT.md` (stable lecture reference); `TECHNICAL_SPEC.md` (assignment, rubric, structure and technical contracts).
@@ -153,7 +153,7 @@ The execution order corresponds to `TECHNICAL_SPEC.md`. Milestones are work-stat
 | 3. Freeze task/eligible population and feature timing | Complete | Eligibility rules and feature dictionary in README |
 | 4. Prepare shot dataset and reserve test | Complete | `scripts/build_dataset.py` → `data/processed/{development,test,splits,eligibility_log}.csv`; disjoint-partition assertions pass |
 | 5. Conduct development-only EDA | Pending | Notebook 01, tables and plots |
-| 6. Finalize evaluation plan | Pending | Notebook 02, folds, metrics and selection rules |
+| 6. Finalize evaluation plan | Complete | Executed notebook 02, `results/folds.csv`, and `results/evaluation_config.json` define the predictor lists, folds, preprocessing, tuning and scoring. |
 | 7. Fit and validate core logistic/forest workflows | Pending | Notebook 03, validation table and frozen settings/models |
 | 8. Decide whether temporal extension is feasible | Pending, before test | Document accept/defer; fold-safe implementation if approved |
 | 9. Freeze and evaluate final workflows | Pending | Notebook 04, held-out predictions/metrics |
@@ -174,19 +174,19 @@ Competitions/seasons and inclusion criteria: All 380 fixtures each in 2015/16 Pr
 Coordinate convention: StatsBomb 120 × 80, goal center (120, 40), posts (120, 36) and (120, 44)
 Raw rows/matches/shots: 3,962,866 events / 1,140 matches / 29,074 shots
 Eligible rows/matches/goals: 28,764 shots / 1,140 matches; development goals 2,112 (test outcomes not summarized)
-Feature dictionary location: README.md field availability and timing audit; modeling feature list pending
+Feature dictionary location: README.md and notebook 02 section 3. Spatial has 2 predictors; spatial plus context has 13. Play pattern and provider pressure are exploration-only due to contact timing.
 Development/test dates and match counts: development 2015-08-08 to 2016-03-20, 903 matches; test 2016-04-01 to 2016-05-17, 237 matches
-Validation fold definitions: TBD
-Primary metric and threshold policy: TBD (log loss proposed)
-Model settings/seed/selection rule: TBD
+Validation fold definitions: Expanding training windows and January, February, March 2016 validation months. Training matches 528, 668, 798. Validation matches 140, 130, 105; shots 3,543, 3,284, 2,572; goals 364, 294, 249. See results/folds.csv.
+Primary metric and threshold policy: Pooled shot-weighted validation log loss. Report per-fold scores, binary Brier score and fixed-bin calibration. Evaluate probabilities directly.
+Model settings/seed/selection rule: Logistic regression C 0.1, 1, 10 with lbfgs. Random forest 200 trees, seed 42, depth 6 or 12, minimum leaf size 25 or 10. Each model and feature set minimizes full-precision pooled validation log loss. Exact ties use the simpler-first grid order.
 Frozen workflow identifier or commit: TBD
-Actual validation results: TBD
+Actual validation results: Training goal-rate reference pooled log loss 0.3175 and Brier score 0.0872 on 9,399 validation shots. Fitted models pending.
 Actual test results: TBD
 Main findings and limitations: TBD
-Independent check result: Data milestone raw JSON cross-check passed; model verification pending
-Clean run command/environment/result: Data milestone commands in README.md passed on Python 3.11.14 and pandas 3.1.2; notebook run pending
+Independent check result: Notebook 02 fold assignments and reference scores independently reproduced from CSV counts. Raw spot checks passed for 226 development shots and 179 earlier passes across nine matches. Final model verification is pending.
+Clean run command/environment/result: Notebook 02 reproduced all saved outputs and both artifacts from fresh Jupyter kernels launched from the repository root and notebooks/ on Python 3.11.14, pandas 3.1.2 and scikit-learn 1.9.1. Full project rerun is pending.
 Current blocker: None
-Next action: Notebook 01 development-only EDA, then notebook 02 forward folds
+Next action: Build notebook 03 to fit the four model and feature combinations using the saved plan and development folds.
 ```
 
 ## 8. Decision log (append; do not overwrite history)
@@ -202,6 +202,12 @@ Next action: Notebook 01 development-only EDA, then notebook 02 forward folds
 | 2026-12-03 | Acquired complete 2015/16 Premier League, La Liga and Serie A seasons from pinned StatsBomb Open Data | 1,140 fixtures, aligned season dates, consistent documented fields and high shot freeze-frame coverage. Incomplete league releases and smaller complete cup editions are documented in the README. | Acquisition cohort confirmed for this milestone. Eligibility, split dates and feature selection remain pending. |
 | 2026-12-03 | Excluded penalties and shootouts; test = matches on/after 2016-04-01; features: distance, angle + context (body part, technique, shot/play type, pressure/first-time/one-on-one/open-goal flags, assist type/height, freeze-frame defenders in cone and keeper position) | Penalties are a separate fixed-location process; date split matches the forward prediction use; all features exist at shot contact | Confirmed for modeling. `sb_xg` kept only as external benchmark |
 | 2026-12-03 | Recode technique `Lob` (193 development shots) to `Normal` | A lob is defined by ball flight after contact, so it is not available at the prediction moment | Applied in `scripts/build_dataset.py` before any model fitting |
+| 2026-12-03 | Started notebook 02 with development and holdout boundary checks | Verify unique match assignments, shot membership, and date order before defining validation folds | Section 1 passed. The reserved matches first appear on 2016-04-01 and are represented only by split metadata. |
+| 2026-12-03 | Implemented three expanding-window validation folds | Validate on January, February and March 2016 using only earlier development matches in each fold | `results/folds.csv` contains 2,369 match assignments. No reserved test match appears in a fold. |
+| 2026-12-03 | Excluded `play_pattern` and `under_pressure` from the shot-contact predictor list | StatsBomb's counterattack tag uses possession-chain metrics and the pressure flag uses event duration overlap. Either can depend on post-contact information. | Section 3 uses 2 spatial or 13 spatial-plus-context predictors. The saved data retain both fields for exploration. |
+| 2026-12-03 | Defined scoring and model selection in notebook 02 section 4 | Pooled log loss gives each validation shot equal weight. Per-fold results show month-to-month variation, and Brier score and fixed-bin calibration describe probability quality. | The fold training goal-rate reference scores 0.3175 log loss and 0.0872 Brier on 9,399 validation shots. |
+| 2026-12-03 | Defined fold-local preprocessing and compact model grids in notebook 02 section 5 | Preserve shots with missing keeper data, use consistent feature sets and compare a small range of model complexity on the same folds. | Three logistic settings and four forest settings per feature set. Model fitting is planned for notebook 03. |
+| 2026-12-03 | Saved the evaluation plan in notebook 02 section 6 | Let notebook 03 reconstruct the experiment from the JSON configuration and fold CSV in a fresh session. | The saved plan describes 42 candidate fits across three folds and two feature sets. |
 
 ## 9. AI-use and verification log (maintain with actual work)
 
@@ -210,5 +216,13 @@ Next action: Notebook 01 development-only EDA, then notebook 02 forward folds
 | Planning | ChatGPT helped brainstorm questions, synthesize the 15 course notebooks, design a provisional xG roadmap and draft context files | Group review of context and decisions pending | No analysis executed or verified |
 | 2026-12-03 | Codex compared official releases and terms, wrote and executed acquisition and loader scripts, and documented the schema audit | Codex independently counted events and shots directly from source JSON and cross-checked three sample matches. Human review and final model verification are pending. | All 1,144 JSON files passed hashes; rerun downloaded zero. Target mapping uses provider IDs after a sample revealed a label capitalization difference. |
 | 2026-12-03 | Claude Code wrote `scripts/build_dataset.py` (eligibility, features, split) and added four shot columns to `load_data.py` | Built-in geometry assertions; distance/body part/outcome for 3 random development shots re-read from raw JSON matched; confirmed all 271 frameless shots are penalties | No corrections needed; human review pending |
+| 2026-12-03 | Codex authored and executed notebook 02 section 1 | Fresh Jupyter kernels from the repository root and `notebooks/` verified 903 development matches, 237 reserved matches, 22,737 development shots and 2,112 goals | Both runs passed and the notebook retains the output. Human review is pending. |
+| 2026-12-03 | Codex authored and executed notebook 02 section 2 | Fresh kernels from the repository root and `notebooks/` produced identical fold CSVs. A separate check recomputed the train and validation match IDs from match-date month strings and counted validation shots and goals from the development CSV. | All three folds matched and the notebook retains the counts. |
+| 2026-12-03 | Codex reviewed field timing and added explicit predictor checks in notebook 02 section 3 | Fresh kernels from the repository root and `notebooks/` verified both predictor shapes and exclusions, reproduced the fold CSV and passed with any attempt to open `test.csv` blocked. | Both runs passed. Fitted pipeline checks are pending notebook 03. |
+| 2026-12-03 | Codex implemented validation scoring, the goal-rate reference and the calibration table in notebook 02 section 4 | Fresh kernels from both launch directories passed with test reads blocked. A separate calculation from per-fold goal and miss counts matched the library's fold and pooled reference scores. | Both runs preserved identical fold assignments. Fitted-model scoring remains for notebook 03. |
+| 2026-12-03 | Codex added the preprocessing and tuning plan to notebook 02 section 5 | Fresh kernels from both launch directories passed with test reads blocked. Separate preprocessing checks across all folds and feature sets confirmed training-only medians, finite validation inputs, a keeper missingness indicator and handling of unseen categories. | Fold assignments remained identical and the notebook retains the predictor and tuning summaries. |
+| 2026-12-03 | Codex added the configuration export and completed notebook 02 section 6 | Fresh runs from both launch directories passed with test reads blocked and produced byte-identical artifacts. A fresh Python process read the saved files and verified the 42 candidate fits and 9,399 validation shots. | Notebook 02 is complete. Model fitting and performance verification are pending. |
+| 2026-12-03 | Codex audited notebook 02 before notebook 03 | Reproduced every saved output with held-out file access blocked. Rebuilt the folds from match dates and recalculated pooled log loss (0.3175354548) and Brier score (0.0872231072) from goal and miss counts. Spot-checked 226 shots and 179 earlier passes against raw events. | Four temporary first-fold pipeline fits read the saved configuration, used training-only preprocessing and returned valid probabilities for 3,543 January shots each. No model selection was performed. |
+| 2026-12-03 | Codex linked notebook 02's evaluation decisions to the STAT 335 lessons and added an executable score check | The January goal and miss counts independently reproduced the reference log loss (0.3320) and Brier score (0.0923). The imbalance example verified 90.7% accuracy for predicting a miss on every development shot. | Both fresh-kernel runs passed with held-out file access blocked and reproduced the existing fold and configuration files. |
 
 Record subsequent agent code generation, debugging, report drafts, source verification and human edits here or in a referenced short log. Actual group-member contributions belong in the individual statements; do not invent them. This log is a working aid, not a substitute for the final AI disclosure or independent verification.
