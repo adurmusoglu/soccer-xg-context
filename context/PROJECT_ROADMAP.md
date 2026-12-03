@@ -201,6 +201,7 @@ Next action: Notebook 01 development-only EDA, then notebook 02 forward folds
 | Context creation | No dataset, fit, metrics, feature availability or execution claimed | Work is still at planning stage | Pending evidence |
 | 2026-12-03 | Acquired complete 2015/16 Premier League, La Liga and Serie A seasons from pinned StatsBomb Open Data | 1,140 fixtures, aligned season dates, consistent documented fields and high shot freeze-frame coverage. Incomplete league releases and smaller complete cup editions are documented in the README. | Acquisition cohort confirmed for this milestone. Eligibility, split dates and feature selection remain pending. |
 | 2026-12-03 | Excluded penalties and shootouts; test = matches on/after 2016-04-01; features: distance, angle + context (body part, technique, shot/play type, pressure/first-time/one-on-one/open-goal flags, assist type/height, freeze-frame defenders in cone and keeper position) | Penalties are a separate fixed-location process; date split matches the forward prediction use; all features exist at shot contact | Confirmed for modeling. `sb_xg` kept only as external benchmark |
+| 2026-12-03 | Recode technique `Lob` (193 development shots) to `Normal` | A lob is defined by ball flight after contact, so it is not available at the prediction moment | Applied in `scripts/build_dataset.py` before any model fitting |
 
 ## 9. AI-use and verification log (maintain with actual work)
 

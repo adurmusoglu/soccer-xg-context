@@ -162,7 +162,9 @@ def build_features(shots):
     body = shots["shot.body_part.name"]
     out["body_part"] = np.select(
         [body.isin(["Right Foot", "Left Foot"]), body.eq("Head")], ["foot", "head"], "other")
-    out["technique"] = shots["shot.technique.name"]
+    # A lob is defined by the ball's flight after contact, so it is not known at the
+    # prediction moment; fold it into Normal rather than drop the shots.
+    out["technique"] = shots["shot.technique.name"].replace({"Lob": "Normal"})
     out["shot_type"] = shots["shot.type.name"]
     out["play_pattern"] = shots["play_pattern.name"]
     out["under_pressure"] = flag(shots["under_pressure"])
