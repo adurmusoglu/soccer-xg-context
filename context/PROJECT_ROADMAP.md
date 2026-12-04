@@ -1,6 +1,6 @@
 # PROJECT_ROADMAP.md — Soccer expected goals (xG) research project
 
-**Status:** Notebook 04 is complete: the four frozen workflows were scored once on the reserved test matches. Notebook 05 (verification and AI statement) is next.
+**Status:** Notebooks 01–05 complete. Remaining: group review of the AI statement, README/requirements pinning, clean rerun, report PDF and ZIP.
 
 **Role:** Living project state, to be maintained by the coding agent and group.  
 **Companion files:** `COURSE_CONTEXT.md` (stable lecture reference); `TECHNICAL_SPEC.md` (assignment, rubric, structure and technical contracts).
@@ -158,7 +158,7 @@ The execution order corresponds to `TECHNICAL_SPEC.md`. Milestones are work-stat
 | 8. Decide whether temporal extension is feasible | Pending, before test | Document accept/defer; fold-safe implementation if approved |
 | 9. Freeze and evaluate final workflows | Complete | Executed notebook 04, `results/test_metrics.csv`, `results/04_bootstrap_differences.csv` |
 | 10. Interpret errors, calibration, importance, uncertainty | Complete | Notebook 04 sections 4–6 and `figures/04_*.png`. Feature importance dropped as not required by the rubric |
-| 11. Independent verification and AI disclosure | Pending | Notebook 05, actual checks/results and corrections |
+| 11. Independent verification and AI disclosure | Complete (AI statement needs group review) | Executed notebook 05: test scores recomputed by hand, geometry recomputed from raw JSON with the law of cosines, leakage checks; corrections table and draft AI statement |
 | 12. Clean rerun and report/ZIP | Pending | README, executed notebooks, report, matching outputs |
 | 13. Individual statement and slides/showcase | Pending | Individual truthful statement; group slides; verify deadlines |
 
@@ -183,7 +183,7 @@ Frozen workflow identifier or commit: results/selected_workflows.json records th
 Actual validation results: 9,399 validation shots. Selected pooled log losses are 0.280589 (logistic spatial), 0.258254 (logistic with context), 0.279436 (forest spatial), and 0.257953 (forest with context). See results/validation_metrics.csv for fold scores and Brier scores.
 Actual test results: 6,027 shots, 604 goals. Test log loss: logistic location 0.2872, logistic + context 0.2646, forest location 0.2854, forest + context 0.2627, goal-rate reference 0.3259, StatsBomb xG 0.2559. Context gain about 0.0226 (95% match-bootstrap interval about 0.017 to 0.028); forest vs logistic 0.0019 (interval includes 0).
 Main findings and limitations: Context clearly improves xG; forest and logistic effectively tied; StatsBomb xG still better. Models underestimate the best chances (>0.3) and overestimate 30+ unit shots. See notebook 04 sections 7–8.
-Independent check result: Notebook 02 reference scores independently reproduced from counts. Raw spot checks passed for 226 development shots and 179 earlier passes across nine matches. Notebook 03 reconstructed a January goal probability of 0.042866 from the fitted logistic intercept and coefficients and matched the recorded prediction. Final-test verification is pending.
+Independent check result: Notebook 05 checks passed: hand-computed test log loss and Brier score match `results/test_metrics.csv` for all six models; distance and angle for 8 random shots recomputed from raw JSON with the law of cosines match the dataset; no dev/test match overlap, test strictly later, no forbidden predictors, no Lob.
 Clean run command/environment/result: Notebook 02 reproduced all saved outputs and both artifacts from fresh Jupyter kernels launched from the repository root and notebooks/ on Python 3.11.14, pandas 3.1.2 and scikit-learn 1.9.1. Full project rerun is pending.
 Current blocker: None
 Next action: Notebook 05 independent checks and AI statement, then README, clean rerun, report PDF and ZIP.
@@ -210,6 +210,7 @@ Next action: Notebook 05 independent checks and AI statement, then README, clean
 | 2026-12-03 | Saved the evaluation plan in notebook 02 section 6 | Let notebook 03 reconstruct the experiment from the JSON configuration and fold CSV in a fresh session. | The saved plan describes 42 candidate fits across three folds and two feature sets. |
 | 2026-12-03 | Extended the random forest grid to depth 6, 12 or unlimited and leaf size 25, 10 or 5, then reran notebooks 02 and 03 | The best spatial-plus-context forest (depth 12, leaf 10) was at the edge of the original grid. Done before any test evaluation. | Selection unchanged: depth 12 / leaf 10 is now interior and the deeper settings scored worse. All four selected workflows and validation scores are unchanged. |
 | 2026-12-03 | Scored the four frozen workflows once on the reserved test matches in notebook 04 | Bundle and development SHA-256 matched notebook 03's manifest before scoring. No settings or features changed after test scoring. Metrics follow notebook 02: log loss (primary), Brier score, calibration. | Test results recorded; StatsBomb xG used only as an external benchmark. |
+| 2026-12-03 | Added an exploratory question to notebook 04: which league finishes best (goals minus expected goals per 100 shots, match bootstrap) | Group wanted an extra discussion point; uses the frozen models only and changes no earlier result | No league clearly better: all three slightly above expected, every 95% interval includes 0; StatsBomb xG agrees. Labeled exploratory and post-hoc. |
 
 ## 9. AI-use and verification log (maintain with actual work)
 
@@ -235,5 +236,6 @@ Next action: Notebook 05 independent checks and AI statement, then README, clean
 | 2026-12-03 | Codex audited notebook 03 section 4 before final evaluation | A fresh run in a temporary workspace reproduced the selected settings, validation scores, and calibration PNG. Independent checks matched the logistic probability, bin counts and rates, and predictions from both copies of the four workflows on 259 development shots. Test reads were blocked. | Updated the calibration table to show percentages starting at 0%. The first-bin label had shown a negative edge due to pandas interval formatting. |
 | 2026-12-03 | Claude Code extended the forest grid in notebook 02 and reran notebooks 02 and 03 | Both notebooks executed with no errors; compared all 18 forest scores and the selected settings with the previous run | Same four selected workflows and pooled log losses as before. |
 | 2026-12-03 | Claude Code wrote and executed notebook 04 (test scoring, match bootstrap, calibration, error groups, league sensitivity; simplified on request to rubric-required parts) | Hash checks on the bundle and development data; asserted test matches are disjoint from development; probabilities finite in (0, 1); figures inspected visually | Fixed distance-band ordering in the error table before finalizing. Human review pending. |
+| 2026-12-03 | Claude Code wrote and executed notebook 05 (independent checks, corrections table, draft AI statement) | All checks passed on executed outputs | AI statement marked for group review before submission. |
 
 Record subsequent agent code generation, debugging, report drafts, source verification and human edits here or in a referenced short log. Actual group-member contributions belong in the individual statements; do not invent them. This log is a working aid, not a substitute for the final AI disclosure or independent verification.
