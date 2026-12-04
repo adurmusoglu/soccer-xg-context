@@ -1,6 +1,6 @@
 # PROJECT_ROADMAP.md — Soccer expected goals (xG) research project
 
-**Status:** Notebooks 01–05 complete. Remaining: group review of the AI statement, README/requirements pinning, clean rerun, report PDF and ZIP.
+**Status:** Notebooks 01–05, README, pinned dependencies and the clean rerun are complete. Group review of the AI statement, the report PDF and the analysis ZIP are pending.
 
 **Role:** Living project state, to be maintained by the coding agent and group.  
 **Companion files:** `COURSE_CONTEXT.md` (stable lecture reference); `TECHNICAL_SPEC.md` (assignment, rubric, structure and technical contracts).
@@ -159,7 +159,7 @@ The execution order corresponds to `TECHNICAL_SPEC.md`. Milestones are work-stat
 | 9. Freeze and evaluate final workflows | Complete | Executed notebook 04, `results/test_metrics.csv`, `results/04_bootstrap_differences.csv` |
 | 10. Interpret errors, calibration, importance, uncertainty | Complete | Notebook 04 match-bootstrap comparisons, calibration, same-model context error plot and descriptive league analysis. |
 | 11. Independent verification and AI disclosure | Complete (AI statement needs group review) | Executed notebook 05 verifies test scores, raw shot geometry, split and predictor alignment, frozen probabilities and four bootstrap intervals. Includes the human calculator check and draft AI statement. |
-| 12. Clean rerun and report/ZIP | Pending | README, executed notebooks, report, matching outputs |
+| 12. Clean rerun and report/ZIP | In progress | Finalized README and pinned dependencies. A clean run reproduced the analysis artifacts. The report and ZIP are pending. |
 | 13. Individual statement and slides/showcase | Pending | Individual truthful statement; group slides; verify deadlines |
 
 Suggested minimal viable scope: one well-documented competition or consistent multi-competition cohort, two core model classes, two feature sets, rigorous match/time evaluation, meaningful probability metrics and clear interpretation. Do not wait for perfect contextual or freeze-frame coverage if a narrower question still meets rubric. Optional temporal features or extra models may be deferred explicitly.
@@ -169,7 +169,7 @@ Suggested minimal viable scope: one well-documented competition or consistent mu
 ```text
 Chosen data source/version/download date: StatsBomb Open Data, 4b73468fc5b0f1950f9f66fada70ad3a4f9327cb, 2026-12-03
 Source documentation and rights: README.md links to the official event specification and agreement
-Group/members: TBD
+Group/members: Group 18 — Ali Durmusoglu and Fikret Isik
 Competitions/seasons and inclusion criteria: All 380 fixtures each in 2015/16 Premier League, La Liga and Serie A
 Coordinate convention: StatsBomb 120 × 80, goal center (120, 40), posts (120, 36) and (120, 44)
 Raw rows/matches/shots: 3,962,866 events / 1,140 matches / 29,074 shots
@@ -184,7 +184,7 @@ Actual validation results: 9,399 validation shots. Selected pooled log losses ar
 Actual test results: 6,027 shots, 604 goals. Test log loss: logistic location 0.2872, logistic + context 0.2646, forest location 0.2854, forest + context 0.2627, goal-rate reference 0.3259, StatsBomb xG 0.2559. Context gain about 0.0226 (95% match-bootstrap interval about 0.017 to 0.028); forest vs logistic 0.0019 (interval includes 0).
 Main findings and limitations: Context improves both workflows. The class comparison is uncertain and StatsBomb xG has lower test log loss. The contextual forest underpredicts in its highest bin (64 shots). The test covers one season and match intervals are conditional on the frozen workflows. League residuals are exploratory.
 Independent check result: Notebook 05 reproduced log loss and Brier for all six predictors, shot geometry for eight raw events, all saved predictions and four paired bootstrap intervals. Verified the development/test assignments and compared actual fitted predictor lists with the plan.
-Clean run command/environment/result: Notebooks 03–05 passed in separate fresh Jupyter kernels in a temporary copy of the existing inputs on Python 3.11.14, pandas 3.1.2 and scikit-learn 1.9.1. The predictions and numeric results reproduced to floating-point precision. Full project rerun from data acquisition is pending.
+Clean run command/environment/result: The README commands ran in a clean copy with a new Python 3.11.14 environment installed from requirements.txt. Acquisition verified all 1,144 cached JSON files, the dataset rebuilt with byte-identical CSVs, and nbconvert executed notebooks 01–05 in order. Test predictions, metrics and intervals reproduced to numerical precision.
 Current blocker: None
 Next action: Review the AI-use statement with the group and align the report and analysis ZIP with the audited results.
 ```
@@ -238,5 +238,6 @@ Next action: Review the AI-use statement with the group and align the report and
 | 2026-12-03 | Claude Code wrote and executed notebook 04 (test scoring, match bootstrap, calibration, error groups, league sensitivity; simplified on request to rubric-required parts) | Hash checks on the bundle and development data; asserted test matches are disjoint from development; probabilities finite in (0, 1); figures inspected visually | Fixed distance-band ordering in the error table before finalizing. Human review pending. |
 | 2026-12-03 | Claude Code wrote and executed notebook 05 (independent checks, corrections table, draft AI statement) | All checks passed on executed outputs | AI statement marked for group review before submission. |
 | 2026-12-03 | Codex audited and corrected notebooks 04 and 05 | The local model bundle failed the manifest fingerprint check. Reran notebook 03 on development data with test access blocked, then reran 04 and 05 in fresh kernels. The selected settings matched. The largest difference in published test metrics was `5.33e-13`, and all four bootstrap intervals reproduced. | Added fit and prediction alignment checks, made the error plot a same-model comparison, and clarified model uncertainty and the exploratory league interpretation. |
+| 2026-12-03 | Codex finalized the README and pinned the direct dependencies | Installed the requirements in a clean Python 3.11.14 environment, verified all cached source files, rebuilt the processed CSVs and executed notebooks 01–05 with nbconvert. | Regenerated the same fold assignments, model settings, predictions, metrics and bootstrap intervals, and verified all seven figure outputs. |
 
 Record subsequent agent code generation, debugging, report drafts, source verification and human edits here or in a referenced short log. Actual group-member contributions belong in the individual statements; do not invent them. This log is a working aid, not a substitute for the final AI disclosure or independent verification.
