@@ -67,7 +67,13 @@ transferred to the remote runtime.
 
 ## 7. Load Unprocessed and Processed Data
 
-To load unprocessed data from statsbomb's [open-hudl repository](https://github.com/hudl/open-data),
-run the python scripts [download_data.py](scripts/download_data.py) and [load_data.py](scripts/load_data.py).
+To download the raw StatsBomb data from the [hudl/open-data repository](https://github.com/hudl/open-data)
+and build the processed shot tables, run from the repository root:
 
-Data processing has not been implemented yet.
+```bash
+python scripts/download_data.py   # raw JSON into data/raw/statsbomb/ (about 3.4 GB)
+python scripts/load_data.py       # optional coverage check
+python scripts/build_dataset.py   # eligible shots, features and test split into data/processed/
+```
+
+Then run the notebooks in order (01 to 05). See [README.md](README.md) for the full run commands.

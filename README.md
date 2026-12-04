@@ -16,9 +16,12 @@ python scripts/build_dataset.py
 cd notebooks && jupyter nbconvert --to notebook --execute --inplace 01_data_and_exploration.ipynb
 jupyter nbconvert --to notebook --execute --inplace 02_evaluation_design.ipynb
 jupyter nbconvert --to notebook --execute --inplace 03_model_implementation.ipynb
+jupyter nbconvert --to notebook --execute --inplace 04_results_and_interpretation.ipynb
 ```
 
 Notebook 02 writes `results/folds.csv` and `results/evaluation_config.json`. Notebook 03 uses both with `data/processed/development.csv` and writes `results/validation_metrics.csv`, `results/selected_workflows.json`, and the local model bundle `results/frozen_workflows.joblib`. It also exports `figures/03_validation_calibration.png`. Rerun notebook 03 to regenerate the local bundle for final evaluation.
+
+Notebook 04 checks the bundle's SHA-256 against `results/selected_workflows.json`, scores the reserved `test.csv` once, and writes `results/test_metrics.csv`, `results/04_bootstrap_differences.csv`, `figures/04_test_calibration.png` and `figures/04_error_groups.png`. Row-level predictions go to the gitignored `data/processed/test_predictions.csv`. The match bootstrap uses seed 42.
 
 Allow about 3.4 GB of disk space for the original JSON. The downloader fetches the official catalog, three match lists, and the complete event file for each of the 1,140 selected matches. It checks each file against the Git blob hash at the pinned commit. It reuses valid files and atomically replaces invalid copies after verifying the replacement. A rerun fetches the GitHub verification tree and downloads only missing or invalid JSON. Use `--workers 4` to reduce concurrent requests or `--raw-dir PATH` on both scripts to use another local directory.
 
