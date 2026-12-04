@@ -22,7 +22,7 @@ SELECTION = ((2, 27), (11, 27), (12, 27))
 
 def fetch(url):
     """Retry transient network errors with a short backoff."""
-    request = Request(url, headers={"User-Agent": "stat335-xg-data"})
+    request = Request(url, headers={"User-Agent": "soccer-xg-context"})
     for delay in (1, 2, 4, None):
         try:
             with urlopen(request, timeout=60) as response:

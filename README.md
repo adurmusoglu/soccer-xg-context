@@ -1,10 +1,8 @@
-# Soccer expected goals (xG)
+# Soccer xG and Shot Context
 
-**STAT 335 · Fall 2026 · Group 18**
+Ali Durmusoglu and Fikret Isik
 
-**Ali Durmusoglu and Fikret Isik**
-
-How much does shot context improve our estimate of the probability that a soccer shot becomes a goal? We predict at shot contact and compare logistic regression with random forest, using distance and angle alone and then adding shot context.
+This project estimates the probability that a soccer shot becomes a goal using information available at shot contact. It compares logistic regression and random forest on **28,764 non-penalty shots** from the 2015/16 Premier League, La Liga, and Serie A. Each model is fit with distance and angle alone and with additional shot, pass, and defender information. [Analysis report source](reports/XG_Context_Report.tex)
 
 ## Main results
 
@@ -19,7 +17,7 @@ Adding context reduced held-out log loss by **0.0226** for logistic regression a
 | Goal-rate reference | 0.3175 | 0.3259 | 0.0902 |
 | StatsBomb xG | — | 0.2559 | 0.0729 |
 
-The test covers seven weeks of one season. The confidence intervals describe match-level sampling variation for fixed models. The league residuals are exploratory. [Test scores](results/test_metrics.csv) · [Bootstrap intervals](results/04_bootstrap_differences.csv) · [Test calibration](figures/04_test_calibration.png)
+The test covers seven weeks of one season. The confidence intervals describe match-level sampling variation for fixed models. The league residuals are exploratory. [Test scores](results/test_metrics.csv) · [Bootstrap intervals](results/04_bootstrap_differences.csv) · [Test calibration](figures/04_test_calibration.png) · [ROC curves](figures/04_test_roc.png)
 
 ## Reproduce the analysis
 
@@ -83,4 +81,4 @@ The model uses `goal` as its target and reserves StatsBomb xG for benchmarking. 
 
 ## Data use and attribution
 
-**Data source: StatsBomb.** The agreement permits research use, restricts redistribution of the data, and prohibits commercial exploitation of the data and derived analysis. Keep the raw JSON and row-level exports local. Provide the acquisition instructions with the analysis ZIP, and include StatsBomb credit and its logo when sharing the analysis. [Public Data User Agreement](https://github.com/hudl/open-data/blob/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/LICENSE.pdf) · [StatsBomb Media Pack](https://statsbomb.com/media-pack/)
+**Data source: StatsBomb.** The agreement permits research use, restricts redistribution of the data, and prohibits commercial exploitation of the data and derived analysis. Keep the raw JSON and row-level exports local. Use the acquisition script to rebuild the dataset locally. Include StatsBomb credit and its logo when sharing the analysis. [Public Data User Agreement](https://github.com/hudl/open-data/blob/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/LICENSE.pdf) · [StatsBomb Media Pack](https://statsbomb.com/media-pack/)
