@@ -4,6 +4,8 @@ __pycache__/
 .DS_Store
 .env
 *.pyc
+*.pdf
+context/
 # StatsBomb data and locally generated row-level artifacts
 /data/raw/statsbomb/
 /data/processed/*

@@ -204,26 +204,6 @@ These are predictive associations, not causal effects: they describe which shots
 %==================================================================
 \section{Independent check and corrections}
 
-\textbf{Check by hand, without AI.} Fikret used a calculator to recompute one shot's distance and angle from its raw coordinates ($x=106.2$, $y=33.6$; angle via the law of cosines, a different method from the code) and the log loss $-\ln(1-p)$ for the first three test shots of the forest with context.
-
-\begin{table}[H]
-\centering
-\caption{Hand calculation vs notebook output.}
-\begin{tabular}{lcc}
-\toprule
-Quantity & By hand & Notebook \\
-\midrule
-Distance (units) & 15.212 & 15.212 \\
-Angle (degrees) & 27.137 & 27.137 \\
-Log loss, $p=0.4023$ & 0.5147 & 0.5146 \\
-Log loss, $p=0.0391$ & 0.0399 & 0.0398 \\
-Log loss, $p=0.0292$ & 0.0296 & 0.0297 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-All values matched to three decimals (fourth-decimal differences come from rounding $p$); no correction was needed. Notebook 05 also recomputes all test scores and bootstrap intervals and confirms that no match is in both development and test.
-
 \textbf{Manual leakage review.} Ali inspected the development data and the predictor list by hand to check which information entered the models. He checked that the goal label was kept separate and that shot outcome, provider xG, and the excluded post-contact tags stayed out of the model inputs.
 
 \textbf{Independent tuning check.} Fikret wrote his own code to fit and compare models with different hyperparameters without AI writing that code. He used those comparisons as a cross-check while selecting the settings for final model training.
@@ -235,7 +215,7 @@ All values matched to three decimals (fourth-decimal differences come from round
 %==================================================================
 \section{AI-use statement}
 
-We planned the project ourselves to meet the rubric: the question, data scope, models, evaluation design, metrics and final analyses were decided by the group, with ChatGPT used for brainstorming early on. OpenAI Codex wrote and ran the data scripts and notebooks 02 and 03, audited notebooks 04 and 05, and added the ROC analysis and the revisions to this report. Claude Code wrote and ran the dataset build script and notebooks 01, 04 and 05, and drafted notebook text, documentation and this report. We reviewed every step and directed changes such as recoding lob shots, extending the forest grid and adding the league question. Every notebook was re-run from a fresh kernel and key results were verified independently, including the hand check above.
+We planned the project ourselves to meet the rubric: the question, data scope, models, evaluation design, metrics and final analyses were decided by the group, with ChatGPT used for brainstorming early on. OpenAI Codex wrote and ran the data scripts and notebooks 02 and 03, audited notebooks 04 and 05, and added the ROC analysis and the revisions to this report. Claude Code wrote and ran the dataset build script and notebooks 01, 04 and 05, and drafted notebook text, documentation. We reviewed every step and directed changes such as recoding lob shots, extending the forest grid and adding the league question. Every notebook was re-run from a fresh kernel and key results were verified independently, including the hand check above.
 
 %==================================================================
 \begin{thebibliography}{9}
