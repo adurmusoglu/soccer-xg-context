@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small}
+\graphicspath{{figures/}{../figures/}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\title{How Much Does Shot Context Improve Expected Goals (xG)?}
+\author{STAT 335 Final Project \quad Group 18\\Ali Durmusoglu and Fikret Isik}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+%==================================================================
+\section{Question}
+
+Can we predict the probability that a soccer shot becomes a goal (expected goals, xG) using only information available when the shot is struck?
+\begin{itemize}
+  \item \textbf{Main question:} how accurate is a shot-level xG model, and how much does shot context improve on location alone?
+  \item \textbf{Model comparison question:} does a flexible random forest beat logistic regression given the same predictors?
+  \item \textbf{Exploratory question (added after the main results):} which league finishes best relative to xG?
+\end{itemize}
+
+\textbf{Observation:} one shot. \textbf{Target / event:} \texttt{goal} $=1$ if the shot scores, $0$ otherwise. \textbf{Prediction moment:} shot contact. Shot outcome, end location, post-contact information and StatsBomb's own xG are never predictors.
+
+%==================================================================
+\section{Data}
+
+\textbf{Source and collection.} Our data come from StatsBomb's free Open Data release \cite{statsbomb}, which we downloaded on December 3, 2026. StatsBomb analysts watch match video and tag every event, recording where it happened on a $120\times80$ pitch (units are roughly yards) and where the visible players were standing when each shot was taken \cite{spec}. We used every match from the 2015/16 Premier League, La Liga and Serie A seasons (1,140 matches), since these are the only full men's league seasons from the same year in the free data.
+
+\textbf{Use restrictions.} StatsBomb allows the data for non-commercial research as long as they are credited, but the raw data cannot be shared. Because of this, our ZIP includes instructions to download the data instead of the data itself. \emph{Data provided by StatsBomb.}
+
+\textbf{Eligibility and split.} The data have 29,074 shots. We removed 309 penalties, since they are taken from a fixed spot, and one shot recorded outside the pitch, which left 28,764 shots. We split the data by date, keeping every match whole, and set aside the last part of the season as our test set before doing any exploration.
+
+\begin{table}[H]
+\centering
+\caption{Development and reserved test partitions.}
+\begin{tabular}{lcrrr}
+\toprule
+Partition & Dates & Matches & Shots & Goals \\
+\midrule
+Development & Aug 8, 2015 -- Mar 20, 2016 & 903 & 22,737 & 2,112 (9.3\%) \\
+Test & Apr 1 -- May 17, 2016 & 237 & 6,027 & 604 (10.0\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Predictors.} For location, we use two predictors: the shot's distance to the center of the goal and the angle between the two goalposts as seen from the shot. For context, we add 11 more: body part, technique, shot type, whether the shot was first-time, a one-on-one or an open goal, the type and height of the pass before the shot, how many defenders stood between the shooter and the goal, whether the keeper was in that area, and how far the keeper was from goal. We kept information that is known when the shot is taken. StatsBomb's play-pattern and pressure tags were used only for exploration.
+
+%==================================================================
+\section{Exploration (development data only)}
+
+\textbf{Body part and shot technique.} The delivery of a pass can constrain how a player makes contact. A cross at head height may call for a header, while a ball arriving in the air may set up a volley. Those contact details can affect the chance of scoring and are available when the shot is struck. A lob is an optional choice of trajectory that can be attempted from different deliveries. StatsBomb identifies it by the high arc of the ball after it has been struck \cite{spec}. We kept the shots and their goal labels and pooled \texttt{Lob} into \texttt{Normal} in the shot technique feature, so the model uses information available at contact.
+
+Goals are rare (9.3\%), so always predicting ``no goal'' would be 91\% accurate but useless; we therefore evaluate probabilities. Location matters most: 44.9\% of shots within 6 units score versus under 2\% beyond 30 (Figure~\ref{fig:eda}). Context shows large raw differences: open goals score 72.6\%, through-ball assists 30.1\%, and shots with no defender in the way 13.6\% versus 4--6\% otherwise. Raw rates mix effects (headers are taken much closer than foot shots), which the models separate.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{01_distance_angle.png}\\[6pt]
+\includegraphics[width=\textwidth]{01_context_rates.png}
+\caption{Development goal rate by distance and angle (top) and by context (bottom). Error bars: 95\% intervals; $n$ = shots.}
+\label{fig:eda}
+\end{figure}
+
+\textbf{Missingness.} Only the two keeper features are ever missing, for 24 shots (0.11\%) where the keeper was not visible in StatsBomb's snapshot of player positions, usually because he had left his goal (these shots scored 37.5\% of the time). We fill these gaps with the median value, calculated only from the training data in each fold, and add a yes/no column marking that the keeper was missing, since that is informative on its own.
+
+\textbf{Dependence.} Shots are not independent. A match has about 25 shots that share the same teams and game situation, and the same teams and players appear many times. We therefore keep every match whole when splitting the data, so a match is never partly in training and partly in validation or test, and we measure uncertainty by resampling whole matches instead of single shots.
+
+%==================================================================
+\section{Models}
+
+We compare two models:
+\begin{itemize}
+  \item \textbf{Logistic regression} (simple baseline): turns a weighted sum of the predictors into a probability. It is easy to interpret and a standard choice for yes/no outcomes like goal or no goal.
+  \item \textbf{Random forest} (more flexible): averages many decision trees, so it can pick up curved relationships and combinations of predictors (for example, angle mattering differently for headers).
+\end{itemize}
+We fit each model twice, once with location only and once with location plus context. Comparing the same model with and without context shows what context adds; comparing the two models with the same predictors shows whether extra flexibility helps.
+
+The \textbf{bias--variance tradeoff} guided this comparison. Logistic regression's additive structure and L2 shrinkage can give more stable estimates, but they may miss nonlinear patterns. A forest can reduce that modeling bias by learning more complex splits, at the cost of greater variability as trees become more flexible. Averaging trees, limiting their depth, and requiring enough shots per leaf help control that variability.
+
+Filling missing values, encoding categories and scaling are built into each model's pipeline \cite{sklearn}, so they are learned from training data only.
+
+\begin{table}[H]
+\centering
+\caption{Settings we tried and the ones chosen on validation data.}
+\begin{tabular}{@{}lp{0.44\textwidth}p{0.29\textwidth}@{}}
+\toprule
+Model & Settings tried & Chosen \\
+\midrule
+Logistic regression & inverse penalty strength $C$: 0.1, 1, 10 & $C=0.1$ \\
+Random forest & 200 trees (seed 42), depth 6, 12, or unlimited, minimum leaf size 25, 10, or 5 & Location: depth 6, leaf 25\newline With context: depth 12, leaf 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==================================================================
+\section{Evaluation design}
+
+\textbf{Validation:} three expanding-window folds inside development, training on matches before January, February or March 2016 and validating on that month (9,399 validation shots). All workflows use the same folds and metrics, and settings are chosen by pooled validation log loss.
+
+\textbf{Metrics:} the primary metric is log loss, $-\frac1n\sum[y\ln p+(1-y)\ln(1-p)]$, which rewards accurate probabilities and penalizes confident mistakes, matching xG's purpose. Brier score and calibration plots also assess probability quality. We report ROC AUC as an additional measure of how well the model ranks goals above misses. The target is a probability, so the evaluation leaves the choice of a classification cutoff open. A goal-rate reference (every shot gets the training goal rate) is the floor to beat.
+
+\textbf{Locked workflow:} the selected models were refit on all development shots and saved before test scoring. The additional ROC and AUC analysis uses the same frozen test predictions.
+
+%==================================================================
+\section{Results}
+
+\begin{table}[H]
+\centering
+\caption{Validation and test results (lower is better). StatsBomb xG is an external benchmark only.}
+\begin{tabular}{lccc}
+\toprule
+Workflow & Validation log loss & Test log loss & Test Brier \\
+\midrule
+Logistic $\cdot$ location & 0.2806 & 0.2872 & 0.0825 \\
+Logistic $\cdot$ location + context & 0.2583 & 0.2646 & 0.0756 \\
+Forest $\cdot$ location & 0.2794 & 0.2854 & 0.0823 \\
+Forest $\cdot$ location + context & \textbf{0.2580} & \textbf{0.2627} & \textbf{0.0749} \\
+Goal-rate reference & 0.3175 & 0.3259 & 0.0902 \\
+StatsBomb xG & -- & 0.2559 & 0.0729 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Uncertainty:} shots in a match are dependent, so we resampled the 237 test matches 2,000 times (seed 42). Positive differences favor the second model.
+
+\begin{table}[H]
+\centering
+\caption{Test log-loss differences with 95\% match-bootstrap intervals.}
+\begin{tabular}{lcc}
+\toprule
+Comparison & Difference & 95\% interval \\
+\midrule
+Context helps: forest location $\to$ + context & 0.0227 & [0.0172, 0.0283] \\
+Context helps: logistic location $\to$ + context & 0.0226 & [0.0171, 0.0284] \\
+Forest vs logistic, both with context & 0.0019 & [$-$0.0006, 0.0042] \\
+StatsBomb xG vs our forest + context & 0.0068 & [0.0032, 0.0104] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Main question.} Our best model (forest with context) improves test log loss by 19.4\% over the reference and closes about 90\% of the gap to StatsBomb's professional xG, which is still clearly better. Context lowers log loss by about 0.023 for both models, and both intervals exclude zero.
+
+\textbf{Model comparison question.} With the same context predictors, the forest scored 0.2627 in test log loss and logistic regression scored 0.2646. The forest's pooled advantage was 0.0019, and the 95\% interval ($-0.0006$ to $0.0042$) allows a small advantage for either model. Adding context to either model had a much larger benefit than switching models. The bias--variance tradeoff helps explain why we compared the two: the forest can learn more flexible relationships, while the regularized logistic model offers a simpler, interpretable fit. In this test, that simpler fit achieved similar probability accuracy.
+
+\textbf{Validation vs test.} The share of shots that scored was 9.29\% in the full development set, 9.65\% among the shots used for validation, and 10.02\% in the reserved April--May test matches. Test log loss was slightly higher for all four fitted workflows, whose ranking stayed the same. The two evaluation periods contain different matches and may differ in shot mix as well as goal rate.
+
+\textbf{Calibration and errors.} A point above the diagonal in Figure~\ref{fig:results} means more shots scored than the model expected. A point below means fewer scored. Across all test shots, the contextual forest slightly underpredicted scoring: its average forecast was 9.53\%, and 10.02\% of shots scored. The largest visible underprediction was in its highest probability group, where 64 shots averaged a 63.6\% forecast and 76.6\% scored. The smaller number of shots makes that gap less precise. The model overpredicted long shots, and adding context brought its forecasts for through-ball chances closer to their observed scoring rate.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{04_test_calibration.png}\\[6pt]
+\includegraphics[width=\textwidth]{04_error_groups.png}
+\caption{Top: test calibration (markers distinguish models; $n$ = shots per bin). Bottom: observed vs predicted goals per shot by distance and assist type, forest with and without context (hatching distinguishes models).}
+\label{fig:results}
+\end{figure}
+
+\textbf{Ranking goals and misses.} The receiver operating characteristic (ROC) curve in Figure~\ref{fig:roc} shows the proportion of goals detected and the proportion of misses flagged as goals as the cutoff varies. The area under that curve (AUC) summarizes how well the probabilities rank goals above misses. On the same test shots, the forest with context had an AUC of 0.804, logistic regression with context had 0.799, and StatsBomb xG had 0.816. In practical terms, the contextual forest ranked a randomly chosen goal above a randomly chosen miss about 80.4\% of the time, counting ties as half. ROC AUC describes ranking, while log loss remains the primary measure of probability quality.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.73\textwidth]{04_test_roc.png}
+\caption{ROC curves on the reserved test matches. The legend reports each workflow's area under the curve (AUC). The constant goal-rate reference has an AUC of 0.500.}
+\label{fig:roc}
+\end{figure}
+
+\textbf{Sensitivity by league.} Context improves log loss in all three leagues (forest gain 0.019--0.025). The forest's edge over logistic regression ranges from $-0.0016$ (Premier League) to $0.0050$ (Serie A), so the two remain effectively tied.
+
+\textbf{Exploratory: which league finishes best?} Using the same frozen models, we compared goals with expected goals in each league (Table~\ref{tab:league}). Every league scored slightly above expectation, but every interval includes zero and StatsBomb xG agrees, so no league clearly finishes better. These differences can also reflect goalkeeping and omitted context.
+
+\begin{table}[H]
+\centering
+\caption{Goals minus expected goals per 100 test shots, with 95\% match-bootstrap intervals.}
+\label{tab:league}
+\begin{tabular}{lrrrc}
+\toprule
+League & Shots & Goals & Our xG & Goals above xG per 100 shots \\
+\midrule
+La Liga & 1,857 & 201 & 189.8 & +0.61 [$-$0.45, 1.64] \\
+Premier League & 2,056 & 211 & 198.2 & +0.62 [$-$0.58, 1.80] \\
+Serie A & 2,114 & 192 & 186.4 & +0.27 [$-$0.85, 1.38] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These are predictive associations, not causal effects: they describe which shots tend to score, not what would happen if a team changed how it creates chances.
+
+%==================================================================
+\section{Limitations}
+\begin{itemize}
+  \item The data cover one season in three men's leagues and a seven-week test period. A Champions League knockout tie may be played more defensively or under greater pressure, changing the mix of chances and how they are converted.
+  \item We exclude shot time to estimate chance quality from location and immediate context. With the same predictors, an early and a late shot receive the same xG. Fatigue, the scoreline, or late-game pressure may still affect the chance of scoring.
+  \item Some descriptors (one-on-one, open goal, technique) are analyst judgments, and freeze frames show only visible players.
+  \item Bootstrap intervals cover which test matches were sampled, for fixed models, not refitting uncertainty.
+  \item StatsBomb's training data are unknown, so its xG is a benchmark rather than a like-for-like competitor.
+\end{itemize}
+
+%==================================================================
+\section{Independent check and corrections}
+
+\textbf{Check by hand, without AI.} Fikret used a calculator to recompute one shot's distance and angle from its raw coordinates ($x=106.2$, $y=33.6$; angle via the law of cosines, a different method from the code) and the log loss $-\ln(1-p)$ for the first three test shots of the forest with context.
+
+\begin{table}[H]
+\centering
+\caption{Hand calculation vs notebook output.}
+\begin{tabular}{lcc}
+\toprule
+Quantity & By hand & Notebook \\
+\midrule
+Distance (units) & 15.212 & 15.212 \\
+Angle (degrees) & 27.137 & 27.137 \\
+Log loss, $p=0.4023$ & 0.5147 & 0.5146 \\
+Log loss, $p=0.0391$ & 0.0399 & 0.0398 \\
+Log loss, $p=0.0292$ & 0.0296 & 0.0297 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All values matched to three decimals (fourth-decimal differences come from rounding $p$); no correction was needed. Notebook 05 also recomputes all test scores and bootstrap intervals and confirms that no match is in both development and test.
+
+\textbf{Manual leakage review.} Ali inspected the development data and the predictor list by hand to check which information entered the models. He checked that the goal label was kept separate and that shot outcome, provider xG, and the excluded post-contact tags stayed out of the model inputs.
+
+\textbf{Independent tuning check.} Fikret wrote his own code to fit and compare models with different hyperparameters without AI writing that code. He used those comparisons as a cross-check while selecting the settings for final model training.
+
+\textbf{Clean rerun.} We reproduced the analysis in a fresh clone using the pinned dependencies. Fold assignments matched exactly, and all reported metrics and confidence intervals matched to floating-point precision.
+
+\textbf{Corrections before test scoring:} lob shots recoded; play-pattern and pressure tags removed as predictors; a notebook cell referencing the test set removed; and the forest grid extended because the best setting was at its edge (the same setting was re-selected).
+
+%==================================================================
+\section{AI-use statement}
+
+We planned the project ourselves to meet the rubric: the question, data scope, models, evaluation design, metrics and final analyses were decided by the group, with ChatGPT used for brainstorming early on. OpenAI Codex wrote and ran the data scripts and notebooks 02 and 03, audited notebooks 04 and 05, and added the ROC analysis and the revisions to this report. Claude Code wrote and ran the dataset build script and notebooks 01, 04 and 05, and drafted notebook text, documentation and this report. We reviewed every step and directed changes such as recoding lob shots, extending the forest grid and adding the league question. Every notebook was re-run from a fresh kernel and key results were verified independently, including the hand check above.
+
+%==================================================================
+\begin{thebibliography}{9}
+\bibitem{statsbomb} StatsBomb. \emph{StatsBomb Open Data}, commit \texttt{4b73468}. \url{https://github.com/hudl/open-data}. Accessed December 3, 2026.
+\bibitem{spec} StatsBomb. \emph{Open Data Events v4.0.0} and \emph{Public Data User Agreement}. \url{https://github.com/hudl/open-data/tree/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/doc}.
+\bibitem{sklearn} F.~Pedregosa et al. Scikit-learn: Machine Learning in Python. \emph{JMLR}, 12:2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}

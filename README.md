@@ -50,7 +50,7 @@ The downloader verifies each JSON file against the pinned Git blob hash and reus
 | [01 · Data and exploration](notebooks/01_data_and_exploration.ipynb) | `results/01_context_goal_rates.csv` and three `figures/01_*.png` figures |
 | [02 · Evaluation design](notebooks/02_evaluation_design.ipynb) | `results/folds.csv` and `results/evaluation_config.json` |
 | [03 · Model implementation](notebooks/03_model_implementation.ipynb) | `results/validation_metrics.csv`, `results/selected_workflows.json`, local `results/frozen_workflows.joblib`, and `figures/03_validation_calibration.png` |
-| [04 · Results and interpretation](notebooks/04_results_and_interpretation.ipynb) | `results/test_metrics.csv`, `results/04_bootstrap_differences.csv`, three `figures/04_*.png` figures, and local `data/processed/test_predictions.csv` |
+| [04 · Results and interpretation](notebooks/04_results_and_interpretation.ipynb) | `results/test_metrics.csv`, `results/04_bootstrap_differences.csv`, four `figures/04_*.png` figures including test ROC, and local `data/processed/test_predictions.csv` |
 | [05 · Verification and AI use](notebooks/05_verification.ipynb) | Independent checks of the scores, predictions, split, shot geometry, and intervals, plus the AI-use statement |
 
 Notebook 04 verifies the fitted bundle and development-data fingerprints before scoring. If the bundle is missing or its fingerprint differs, regenerate it by running notebook 03. The [pinned requirements](requirements.txt) cover the scripts and notebook execution.
