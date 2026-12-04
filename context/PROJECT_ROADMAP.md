@@ -157,8 +157,8 @@ The execution order corresponds to `TECHNICAL_SPEC.md`. Milestones are work-stat
 | 7. Fit and validate core logistic/forest workflows | Complete | Executed notebook 03, `results/validation_metrics.csv`, `results/selected_workflows.json` and the local `results/frozen_workflows.joblib` bundle. |
 | 8. Decide whether temporal extension is feasible | Pending, before test | Document accept/defer; fold-safe implementation if approved |
 | 9. Freeze and evaluate final workflows | Complete | Executed notebook 04, `results/test_metrics.csv`, `results/04_bootstrap_differences.csv` |
-| 10. Interpret errors, calibration, importance, uncertainty | Complete | Notebook 04 sections 4–6 and `figures/04_*.png`. Feature importance dropped as not required by the rubric |
-| 11. Independent verification and AI disclosure | Complete (AI statement needs group review) | Executed notebook 05: test scores recomputed by hand, geometry recomputed from raw JSON with the law of cosines, leakage checks; corrections table and draft AI statement |
+| 10. Interpret errors, calibration, importance, uncertainty | Complete | Notebook 04 match-bootstrap comparisons, calibration, same-model context error plot and descriptive league analysis. |
+| 11. Independent verification and AI disclosure | Complete (AI statement needs group review) | Executed notebook 05 verifies test scores, raw shot geometry, split and predictor alignment, frozen probabilities and four bootstrap intervals. Includes the human calculator check and draft AI statement. |
 | 12. Clean rerun and report/ZIP | Pending | README, executed notebooks, report, matching outputs |
 | 13. Individual statement and slides/showcase | Pending | Individual truthful statement; group slides; verify deadlines |
 
@@ -182,11 +182,11 @@ Model settings/seed/selection rule: Logistic regression C 0.1, 1, 10 with lbfgs.
 Frozen workflow identifier or commit: results/selected_workflows.json records the four workflow IDs, selected settings, versions and SHA-256 of results/frozen_workflows.joblib.
 Actual validation results: 9,399 validation shots. Selected pooled log losses are 0.280589 (logistic spatial), 0.258254 (logistic with context), 0.279436 (forest spatial), and 0.257953 (forest with context). See results/validation_metrics.csv for fold scores and Brier scores.
 Actual test results: 6,027 shots, 604 goals. Test log loss: logistic location 0.2872, logistic + context 0.2646, forest location 0.2854, forest + context 0.2627, goal-rate reference 0.3259, StatsBomb xG 0.2559. Context gain about 0.0226 (95% match-bootstrap interval about 0.017 to 0.028); forest vs logistic 0.0019 (interval includes 0).
-Main findings and limitations: Context clearly improves xG; forest and logistic effectively tied; StatsBomb xG still better. Models underestimate the best chances (>0.3) and overestimate 30+ unit shots. See notebook 04 sections 7–8.
-Independent check result: Notebook 05 checks passed: hand-computed test log loss and Brier score match `results/test_metrics.csv` for all six models; distance and angle for 8 random shots recomputed from raw JSON with the law of cosines match the dataset; no dev/test match overlap, test strictly later, no forbidden predictors, no Lob.
-Clean run command/environment/result: Notebook 02 reproduced all saved outputs and both artifacts from fresh Jupyter kernels launched from the repository root and notebooks/ on Python 3.11.14, pandas 3.1.2 and scikit-learn 1.9.1. Full project rerun is pending.
+Main findings and limitations: Context improves both workflows. The class comparison is uncertain and StatsBomb xG has lower test log loss. The contextual forest underpredicts in its highest bin (64 shots). The test covers one season and match intervals are conditional on the frozen workflows. League residuals are exploratory.
+Independent check result: Notebook 05 reproduced log loss and Brier for all six predictors, shot geometry for eight raw events, all saved predictions and four paired bootstrap intervals. Verified the development/test assignments and compared actual fitted predictor lists with the plan.
+Clean run command/environment/result: Notebooks 03–05 passed in separate fresh Jupyter kernels in a temporary copy of the existing inputs on Python 3.11.14, pandas 3.1.2 and scikit-learn 1.9.1. The predictions and numeric results reproduced to floating-point precision. Full project rerun from data acquisition is pending.
 Current blocker: None
-Next action: Notebook 05 independent checks and AI statement, then README, clean rerun, report PDF and ZIP.
+Next action: Review the AI-use statement with the group and align the report and analysis ZIP with the audited results.
 ```
 
 ## 8. Decision log (append; do not overwrite history)
@@ -237,5 +237,6 @@ Next action: Notebook 05 independent checks and AI statement, then README, clean
 | 2026-12-03 | Claude Code extended the forest grid in notebook 02 and reran notebooks 02 and 03 | Both notebooks executed with no errors; compared all 18 forest scores and the selected settings with the previous run | Same four selected workflows and pooled log losses as before. |
 | 2026-12-03 | Claude Code wrote and executed notebook 04 (test scoring, match bootstrap, calibration, error groups, league sensitivity; simplified on request to rubric-required parts) | Hash checks on the bundle and development data; asserted test matches are disjoint from development; probabilities finite in (0, 1); figures inspected visually | Fixed distance-band ordering in the error table before finalizing. Human review pending. |
 | 2026-12-03 | Claude Code wrote and executed notebook 05 (independent checks, corrections table, draft AI statement) | All checks passed on executed outputs | AI statement marked for group review before submission. |
+| 2026-12-03 | Codex audited and corrected notebooks 04 and 05 | The local model bundle failed the manifest fingerprint check. Reran notebook 03 on development data with test access blocked, then reran 04 and 05 in fresh kernels. The selected settings matched. The largest difference in published test metrics was `5.33e-13`, and all four bootstrap intervals reproduced. | Added fit and prediction alignment checks, made the error plot a same-model comparison, and clarified model uncertainty and the exploratory league interpretation. |
 
 Record subsequent agent code generation, debugging, report drafts, source verification and human edits here or in a referenced short log. Actual group-member contributions belong in the individual statements; do not invent them. This log is a working aid, not a substitute for the final AI disclosure or independent verification.

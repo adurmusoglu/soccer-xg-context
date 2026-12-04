@@ -80,8 +80,8 @@
     ]
   },
   "versions": {
-    "python": "3.13.7",
-    "numpy": "2.5.5",
+    "python": "3.11.14",
+    "numpy": "2.4.6",
     "pandas": "3.1.2",
     "scikit_learn": "1.9.1",
     "joblib": "1.6.0"
@@ -132,8 +132,8 @@
         "C": 0.1
       },
       "validation": {
-        "log_loss": 0.2582537272552737,
-        "brier_score": 0.07349913574368183
+        "log_loss": 0.25825372725518453,
+        "brier_score": 0.07349913574364841
       }
     },
     "random_forest_spatial": {
@@ -194,6 +194,6 @@
   },
   "bundle": {
     "path": "results/frozen_workflows.joblib",
-    "sha256": "88a772d3f6e9c604546f8c58d75b30b32ae2af76121050f74568d5a12c5fdee9"
+    "sha256": "fe698366bf6ad483565d4e1c6483ec4997b9f106e6720a720a20844e0474cbd0"
   }
 }
